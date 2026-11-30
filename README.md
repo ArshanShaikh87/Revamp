@@ -1,0 +1,144 @@
+ 
+Primary Brand Color
+The primary brand color of the entire application is:
+ 
+#062B67 — Dark Navy Blue
+ 
+This is the main identity color and must be used consistently throughout the application.
+ 
+Use #062B67 for:
+ 
+Application header
+Sidebar/navigation
+Primary buttons where appropriate`
+Active navigation items
+Table headers
+Primary tabs
+Important headings
+Selected states
+Primary icons
+Links
+Focus/active borders
+Pagination active state
+Important UI indicators
+ 
+Do NOT randomly introduce different shades of blue for different modules.
+Secondary Brand Color
+Use:
+ 
+#63B52F — Green
+ 
+Primarily for:
+ 
+Success states
+Add/Create actions
+Positive status indicators
+Confirmation states
+Small visual accents
+Selected/successful actions
+ 
+Green should remain an accent color and should NOT replace the primary navy color.
+Complete Color Palette
+Primary:        #062B67
+Primary Dark:   #042254
+Primary Light:  #EAF2FC
+Secondary:      #63B52F
+Secondary Dark: #4E9624
+Background:     #F5F8FC
+Surface:        #FFFFFF
+Text:           #14213D
+Text Muted:     #718096
+Border:         #D9E2EF
+Error:          #DC3545
+Warning:        #F59E0B
+Success:        #63B52F
+Design Rules
+Maintain the same color system across the COMPLETE DMS.
+Do not create separate color schemes for individual modules.
+All modules must feel like one application.
+Prefer white surfaces with subtle borders and shadows.
+Use #062B67 as the dominant brand color.
+Use #63B52F sparingly as an accent.
+Keep the UI professional, clean and enterprise-oriented.
+Avoid excessive gradients.
+Avoid excessive rounded cards.
+Maintain strong visual hierarchy.
+Use consistent spacing, typography, buttons, tables, forms and modals.
+All reusable UI components must consume the centralized design tokens rather than hardcoded colors.
+Centralized Theme
+Create a centralized theme/design-token file so colors are defined only once.
+ 
+Example:
+export const colors = {
+  primary: "#062B67",
+  primaryDark: "#042254",
+  primaryLight: "#EAF2FC",
+  secondary: "#63B52F",
+  secondaryDark: "#4E9624",
+  background: "#F5F8FC",
+  surface: "#FFFFFF",
+  text: "#14213D",
+  textMuted: "#718096",
+  border: "#D9E2EF",
+  error: "#DC3545",
+  warning: "#F59E0B",
+  success: "#63B52F",
+};
+All components should use these centralized values.
+ 
+Do not hardcode random colors inside individual components.
+Overall Visual Direction
+
+Dark navy header
+Green accent
+Clean white content areas
+Light blue/grey page background
+Enterprise dashboard appearance
+Strong navy table headers
+Clear cards and forms
+Professional typography
+Minimal and modern visual style
+ 
+However, do NOT copy the old application's layout exactly.
+
+ 
+Every new module added to the application must automatically follow this same design system.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+export const colors = {
+primary: "#062B67",
+primaryDark: "#042254",
+primaryLight: "#EAF2FC",
+ 
+  secondary: "#63B52F",
+  secondaryDark: "#4E9624",
+ 
+  background: "#F5F8FC",
+  surface: "#FFFFFF",
+ 
+  text: "#14213D",
+  textMuted: "#718096",
+ 
+  border: "#D9E2EF",
+ 
+  error: "#DC3545",
+  warning: "#F59E0B",
+  success: "#63B52F",
+};
