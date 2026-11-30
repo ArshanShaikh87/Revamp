@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, ClipboardCheck, Truck } from 'lucide-react';
-// import Card from '../components/Card';
+import Card from '../components/Card';
 import styles from '../styles/qualityProcess.module.css';
 
 export default function QualityProcessHome() {
