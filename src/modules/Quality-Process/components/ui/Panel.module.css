@@ -1,0 +1,6 @@
+.panel { background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: 10px; box-shadow: var(--glow-shadow); overflow: hidden; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1.25rem; background: var(--primary); color: var(--bg-secondary); }
+.title { font-size: 0.95rem; font-weight: 600; }
+.light .header { background: var(--primary-light); color: var(--primary); border-bottom: 1px solid var(--border-glass); }
+.body { padding: 1.25rem; }
+.flush .body { padding: 0; }

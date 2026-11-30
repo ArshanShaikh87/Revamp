@@ -27,7 +27,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const baseUrl = "http://192.168.1.5:9003";
+      const baseUrl = "http://localhost:9000";
       
       const response = await fetch(`${baseUrl}/login`, {
         method: 'POST',

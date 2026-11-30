@@ -1,0 +1,4 @@
+.header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.title { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+.subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem; }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }

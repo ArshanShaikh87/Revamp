@@ -1,0 +1,6 @@
+.list { display: flex; gap: 0.25rem; border-bottom: 2px solid var(--border-glass); overflow-x: auto; }
+.tab { background: none; border: none; padding: 0.7rem 1.1rem; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.4rem; }
+.tab:hover:not(:disabled) { color: var(--primary); }
+.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab:disabled { opacity: 0.45; cursor: not-allowed; }
+.panel { padding-top: 1rem; }

@@ -1,0 +1,4 @@
+.spinner { display: inline-block; border-radius: 50%; border: 2px solid var(--border-glass); border-top-color: var(--primary); animation: qpSpin 0.8s linear infinite; }
+.onDark { border-color: rgba(255, 255, 255, 0.35); border-top-color: #fff; }
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; padding: 2rem; color: var(--text-secondary); font-size: 0.9rem; }
+@keyframes qpSpin { to { transform: rotate(360deg); } }

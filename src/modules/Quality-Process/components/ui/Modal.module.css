@@ -1,0 +1,9 @@
+.overlay { position: fixed; inset: 0; background: rgba(var(--primary-rgb), 0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+.dialog { background: var(--bg-secondary); border-radius: 12px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(var(--primary-rgb), 0.25); overflow: hidden; }
+.sm { max-width: 400px; } .md { max-width: 560px; } .lg { max-width: 860px; } .xl { max-width: 1150px; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1.25rem; background: var(--primary); color: var(--bg-secondary); }
+.title { font-size: 1rem; font-weight: 600; }
+.close { background: none; border: none; color: inherit; cursor: pointer; display: flex; padding: 0.25rem; border-radius: 6px; }
+.close:hover { background: rgba(255, 255, 255, 0.15); }
+.body { padding: 1.25rem; overflow-y: auto; color: var(--text-primary); line-height: 1.5; font-size: 0.9rem; }
+.footer { display: flex; justify-content: flex-end; gap: 0.6rem; padding: 0.9rem 1.25rem; border-top: 1px solid var(--border-glass); background: var(--bg-primary); }
