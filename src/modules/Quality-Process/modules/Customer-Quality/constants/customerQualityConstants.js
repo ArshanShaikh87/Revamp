@@ -45,12 +45,30 @@ export const CREATED_BY_FILTER_PLANT_ID = 4301;
 export const NCP_NUMBER_PATTERN = /^[A-Za-z0-9_-]*$/;
 
 export const DEFAULT_SEARCH_FILTERS = Object.freeze({
+  plant: '',
+  customerName: '',
+  adminCheck: false,
   ncpNumber: '',
   status: '',
   fromDate: '',
   toDate: '',
   createdBy: '',
 });
+
+/** localStorage "8D_ADMIN" value for corporate admins (extra tabs + "Check for Admin"). */
+export const EIGHT_D_ADMIN_VALUE = '1';
+
+/** Targets of the legacy pages (/quality_process, /appr_noti, /pro_report_display ...). Built in later steps. */
+export const CUSTOMER_QUALITY_PATHS = Object.freeze({
+  eightD: `${CUSTOMER_QUALITY_BASE_PATH}/eight-d`,
+  approval: `${CUSTOMER_QUALITY_BASE_PATH}/approval`,
+  report: `${CUSTOMER_QUALITY_BASE_PATH}/report`,
+  reportWithout8D: `${CUSTOMER_QUALITY_BASE_PATH}/report-without-8d`,
+  form: `${CUSTOMER_QUALITY_BASE_PATH}/form`, // + /pg | /upload | /src | /upload-view
+});
+
+/** SOP pdf shown in the Guide tab (copy it to public/docs/). */
+export const GUIDE_PDF_URL = '/docs/SOP_DMS_Complaint_8D_anlaysis.pdf';
 
 /** Backend sends "#" when a complaint has no defect text. */
 export const EMPTY_DEFECT_TEXT_MARKER = '#';

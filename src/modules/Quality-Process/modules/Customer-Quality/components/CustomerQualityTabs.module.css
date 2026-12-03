@@ -1,0 +1,15 @@
+.layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.25rem; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.chartBox { position: relative; height: 260px; }
+.scroll { overflow-x: auto; }
+.nextRow { display: flex; justify-content: flex-end; margin: 0.75rem 0; }
+.link { background: none; border: 0; padding: 0; color: var(--primary); font: inherit; text-decoration: underline; cursor: pointer; }
+.linkPlain { color: var(--text-secondary); }
+.selectCell { display: flex; align-items: center; gap: 0.6rem; }
+.error { margin: 0 0 1rem; font-size: 0.85rem; color: var(--danger); }
+.muted { margin: 0.5rem 0; font-size: 0.9rem; color: var(--text-secondary); }
+.detailGrid { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; font-size: 0.85rem; }
+.detailLabel { font-weight: 600; color: var(--text-secondary); }
+.guideFrame { width: 100%; height: 70vh; border: 1px solid var(--border-glass); border-radius: 8px; }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+.detailGrid dd { margin: 0; }

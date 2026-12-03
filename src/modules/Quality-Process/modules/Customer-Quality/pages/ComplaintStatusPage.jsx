@@ -1,38 +1,40 @@
-import React, { useEffect } from 'react';
-import { useAuth } from '../../../../../context/AuthContext';
-import { PageHeader, Panel } from '../../../components/ui';
-import ComplaintSearchForm from '../components/complaints/ComplaintSearchForm';
-import ComplaintTable from '../components/complaints/ComplaintTable';
-import useComplaintSearch from '../hooks/useComplaintSearch';
-import useCreatedByOptions from '../hooks/useCreatedByOptions';
-import { DEFAULT_SEARCH_FILTERS } from '../constants/customerQualityConstants';
-import styles from './ComplaintStatusPage.module.css';
+import React, { useMemo, useState } from 'react';
+import { PageHeader, Tabs } from '../../../components/ui';
+import SearchTab from '../components/complaints/SearchTab';
+import CompletedNotificationsTab from '../components/complaints/CompletedNotificationsTab';
+import ComplaintReportTab from '../components/report/ComplaintReportTab';
+import GuideTab from '../components/GuideTab';
+import ComingSoonTab from '../components/ComingSoonTab';
+import { isEightDAdmin } from '../utils/sessionUser';
 
-/** Entry page of Customer Quality (legacy: /customer_quality, tab "Search and Start 8D"). */
+/** Entry page of Customer Quality (legacy: /customer_quality = status_noti.html). */
 export default function ComplaintStatusPage() {
-  const { userId } = useAuth();
-  const { complaints, isLoading, errorMessage, search } = useComplaintSearch(userId);
-  const createdByOptions = useCreatedByOptions(userId);
+  const [activeKey, setActiveKey] = useState('search');
 
-  // Legacy loaded the current fiscal year's complaints as soon as the page opened.
-  useEffect(() => {
-    search(DEFAULT_SEARCH_FILTERS);
-  }, [search]);
+  const tabs = useMemo(() => {
+    const adminTabs = isEightDAdmin()
+      ? [
+          { key: 'locAuth', label: 'Loc Auth', content: <ComingSoonTab title="Authorization Form" /> },
+          { key: 'corporateDashboard', label: 'Corporate Dashboard', content: <ComingSoonTab title="Corporate Dashboard" /> },
+        ]
+      : [];
+
+    return [
+      { key: 'search', label: 'Search and Start 8D', content: <SearchTab /> },
+      { key: 'completed', label: 'Completed Notifications', content: <CompletedNotificationsTab isActive={activeKey === 'completed'} /> },
+      { key: 'report', label: 'Report', content: <ComplaintReportTab /> },
+      { key: 'guide', label: 'Guide', content: <GuideTab /> },
+      ...adminTabs,
+      { key: 'plantDashboard', label: 'Plant Dashboard', content: <ComingSoonTab title="Plant Dashboard" /> },
+      { key: 'pptReport', label: 'PPT Report', content: <ComingSoonTab title="PPT Report" /> },
+    ];
+  }, [activeKey]);
 
   return (
     <div className="page-container">
       <PageHeader title="8D Customer Complaint Response" subtitle="Systematic approach towards complaint resolution" />
-
-      <div className={styles.sections}>
-        <Panel title="Search Notification">
-          <ComplaintSearchForm onSearch={search} isLoading={isLoading} createdByOptions={createdByOptions} />
-        </Panel>
-
-        <Panel title="Notifications">
-          {errorMessage && <p className={styles.error} role="alert">{errorMessage}</p>}
-          <ComplaintTable complaints={complaints} isLoading={isLoading} />
-        </Panel>
-      </div>
+      {/* keepMounted: the search filters and results survive tab switches, like the legacy jQuery tabs */}
+      <Tabs tabs={tabs} activeKey={activeKey} onChange={setActiveKey} keepMounted />
     </div>
   );
 }

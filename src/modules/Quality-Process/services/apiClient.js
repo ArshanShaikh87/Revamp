@@ -22,7 +22,7 @@ export class HttpError extends Error {
 export const buildUrl = (path, params) => {
   const base = /^https?:\/\//i.test(path)
     ? path
-    : `${ENV.API_BASE_URL}${ENV.API_PREFIX}${path.startsWith('/') ? path : `/${path}`}`;
+    : `${ENV.QUALITY_API_BASE_URL}${ENV.API_PREFIX}${path.startsWith('/') ? path : `/${path}`}`;
   if (!params) return base;
   const qs = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => {

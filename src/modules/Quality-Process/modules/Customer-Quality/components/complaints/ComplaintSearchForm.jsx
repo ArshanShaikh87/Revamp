@@ -7,14 +7,15 @@ import styles from './ComplaintSearchForm.module.css';
 /**
  * Filters of the "Search and Start 8D" tab.
  * createdByOptions: list of names, or null when the user may not use that filter.
+ * showAdminCheck: "Check for Admin" checkbox, only for 8D admins.
  */
-export default function ComplaintSearchForm({ onSearch, isLoading, createdByOptions }) {
+export default function ComplaintSearchForm({ onSearch, isLoading, createdByOptions, plantOptions = [], showAdminCheck = false }) {
   const [filters, setFilters] = useState(DEFAULT_SEARCH_FILTERS);
   const [validationError, setValidationError] = useState('');
 
   const handleChange = (event) => {
-    const { name, value } = event.target;
-    setFilters((current) => ({ ...current, [name]: value }));
+    const { name, value, type, checked } = event.target;
+    setFilters((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
   };
 
   const handleSubmit = (event) => {
@@ -33,6 +34,21 @@ export default function ComplaintSearchForm({ onSearch, isLoading, createdByOpti
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <div className={styles.fields}>
+        <label className={styles.field}>
+          <span className={styles.label}>Plant</span>
+          <select className={styles.input} name="plant" value={filters.plant} onChange={handleChange}>
+            <option value="">All</option>
+            {plantOptions.map((code) => (
+              <option key={code} value={code}>{code}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className={styles.field}>
+          <span className={styles.label}>Customer Name</span>
+          <input className={styles.input} name="customerName" value={filters.customerName} onChange={handleChange} placeholder="Enter Customer Name" maxLength={60} />
+        </label>
+
         <label className={styles.field}>
           <span className={styles.label}>Notification No</span>
           <input className={styles.input} name="ncpNumber" value={filters.ncpNumber} onChange={handleChange} placeholder="Enter NCP number" maxLength={30} />
@@ -66,6 +82,13 @@ export default function ComplaintSearchForm({ onSearch, isLoading, createdByOpti
                 <option key={name} value={name}>{name}</option>
               ))}
             </select>
+          </label>
+        )}
+
+        {showAdminCheck && (
+          <label className={`${styles.field} ${styles.check}`}>
+            <input type="checkbox" name="adminCheck" checked={filters.adminCheck} onChange={handleChange} />
+            Check for Admin
           </label>
         )}
       </div>
