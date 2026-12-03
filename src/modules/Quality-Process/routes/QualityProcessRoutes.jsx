@@ -3,7 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 
 import { ToastProvider } from '../components/ui';
 import QualityProcessHome from '../pages/QualityProcessHome';
-import CustomerQualityPlaceholder from '../pages/CustomerQualityPlaceholder';
+import { CustomerQualityRoutes } from '../modules/Customer-Quality/routes/CustomerQualityRoutes';
 import HmpAuditPlaceholder from '../pages/HmpAuditPlaceholder';
 import SupplierQualityPlaceholder from '../pages/SupplierQualityPlaceholder';
 
@@ -12,7 +12,7 @@ export function QualityProcessRoutes() {
     <ToastProvider>
       <Routes>
         <Route path="/" element={<QualityProcessHome />} />
-        <Route path="customer-quality/*" element={<CustomerQualityPlaceholder />} />
+        <Route path="customer-quality/*" element={<CustomerQualityRoutes />} />
         <Route path="hmp-audit/*" element={<HmpAuditPlaceholder />} />
         <Route path="supplier-quality/*" element={<SupplierQualityPlaceholder />} />
       </Routes>

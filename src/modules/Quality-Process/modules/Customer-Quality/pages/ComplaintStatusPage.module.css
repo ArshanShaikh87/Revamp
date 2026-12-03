@@ -1,0 +1,2 @@
+.sections { display: flex; flex-direction: column; gap: 1.25rem; }
+.error { margin: 0 0 1rem; font-size: 0.85rem; color: var(--danger); }

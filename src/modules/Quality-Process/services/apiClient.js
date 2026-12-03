@@ -49,13 +49,26 @@ export async function request(path, { method = 'GET', params, headers, body, sig
   return data;
 }
 
-const toUrlEncoded = (obj = {}) => {
-  const p = new URLSearchParams();
-  Object.entries(obj).forEach(([k, v]) => {
-    if (v === undefined || v === null) return;
-    p.append(k, typeof v === 'object' ? JSON.stringify(v) : v);
-  });
-  return p.toString();
+/**
+ * Adds one value to URLSearchParams using bracket notation, the same format
+ * jQuery.ajax produced: { data: { uid: 1 } } -> data[uid]=1, { ids: [1, 2] } -> ids[]=1&ids[]=2.
+ * null / undefined become '' (like jQuery) because the legacy backend compares fields with ''.
+ * Arrays of plain values only; arrays of objects are not supported yet.
+ */
+const appendFormValue = (params, key, value) => {
+  if (Array.isArray(value)) {
+    value.forEach((item) => appendFormValue(params, `${key}[]`, item));
+  } else if (value !== null && typeof value === 'object') {
+    Object.entries(value).forEach(([childKey, childValue]) => appendFormValue(params, `${key}[${childKey}]`, childValue));
+  } else {
+    params.append(key, value ?? '');
+  }
+};
+
+const toUrlEncoded = (data = {}) => {
+  const params = new URLSearchParams();
+  Object.entries(data).forEach(([key, value]) => appendFormValue(params, key, value));
+  return params.toString();
 };
 
 export const api = {
