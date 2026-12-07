@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import ComplaintStatusPage from '../pages/ComplaintStatusPage';
 import PendingStepPage from '../pages/PendingStepPage';
 import { CUSTOMER_QUALITY_BASE_PATH } from '../constants/customerQualityConstants';
+import ApprovalNotiPage from '../pages/ApprovalNotiPage';
 
 /** Routes under /quality_process/customer-quality/* */
 export function CustomerQualityRoutes() {
@@ -11,7 +12,7 @@ export function CustomerQualityRoutes() {
       <Route index element={<ComplaintStatusPage />} />
       {/* Targets of the links to pages that are migrated in later steps */}
       <Route path="eight-d" element={<PendingStepPage title="8D Form" />} />
-      <Route path="approval" element={<PendingStepPage title="Approval Notification" />} />
+      <Route path="approval" element={<ApprovalNotiPage />} />
       <Route path="report" element={<PendingStepPage title="8D Report" />} />
       <Route path="report-without-8d" element={<PendingStepPage title="Report without 8D" />} />
       <Route path="form/:variant" element={<PendingStepPage title="Complaint Form" />} />
