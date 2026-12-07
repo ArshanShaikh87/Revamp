@@ -45,3 +45,10 @@ coverage/
 
 #Lagecy
 src/modules/Quality-Process/Lagecy-Folder
+# temp-design-tooling-start
+**/.impeccable/*.png
+**/.impeccable/review/
+**/.impeccable/questions/
+**/.impeccable/config.local.json
+**/.impeccable/hook.*.json
+# temp-design-tooling-end
