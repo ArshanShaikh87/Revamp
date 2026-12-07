@@ -13,9 +13,9 @@ export default function QualityProcessHome() {
 
   return (
     <div className="page-container">
-      <div className={`nav-title ${styles.navTitle}`}>
-        Quality Process
-      </div>
+      {/* <div className={`nav-title ${styles.navTitle}`}>
+        QUALITY PROCESS
+      </div> */}
       
       <div className="dashboard-grid">
         <Card

@@ -747,6 +747,36 @@ body {
   position: static !important;
 }
 
+/* =============================================
+   Quality Process layout (no sidebar, readable sizes, responsive).
+   Everything is scoped to .quality-layout, other modules are not affected.
+============================================= */
+html:has(.quality-layout) { font-size: 17px; }
+@media (max-width: 600px) { html:has(.quality-layout) { font-size: 16px; } }
+
+.quality-layout { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg-primary); font-size: 1rem; line-height: 1.5; }
+.quality-layout .quality-main { min-width: 0; padding: clamp(0.75rem, 2.5vw, 2rem); }
+
+.quality-topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; min-height: 64px; padding: 0.5rem clamp(0.75rem, 2.5vw, 2rem); background: var(--bg-glass); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border-glass); }
+.quality-topbar-left { display: flex; align-items: center; gap: 0.6rem; min-width: 0; flex: 1 1 auto; }
+.quality-topbar-right { display: flex; align-items: center; gap: 1rem; }
+.quality-title { margin: 0 0 0 0.4rem; min-width: 0; font-size: clamp(1.15rem, 0.95rem + 1vw, 1.6rem); line-height: 1.25; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.quality-user-info { display: flex; flex-direction: column; }
+.quality-user-name { font-size: 0.95rem; font-weight: 600; }
+.quality-user-role { font-size: 0.8rem; color: var(--text-muted); }
+
+.quality-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 42px; min-width: 42px; padding: 0 0.9rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-tertiary); color: var(--primary); font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: var(--transition-smooth); }
+.quality-btn:hover { border-color: var(--primary); }
+.quality-btn-danger { color: var(--danger); }
+.quality-btn-danger:hover { border-color: var(--danger); }
+
+@media (max-width: 640px) {
+  .quality-btn { padding: 0 0.7rem; }
+  .quality-btn-label, .quality-user-info { display: none; }
+  .quality-topbar-right { gap: 0.5rem; }
+}
+
 
 
 

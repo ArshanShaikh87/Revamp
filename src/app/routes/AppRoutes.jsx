@@ -5,6 +5,7 @@ import MainLayout from '../../layouts/MainLayout';
 import AuthLayout from '../../layouts/AuthLayout';
 import Login from '../../pages/Login';
 import Main from '../../pages/main';
+import QualityLayout from '../../layouts/QualityLayout';
 
 // Import only existing module routes
 
@@ -61,12 +62,17 @@ export default function AppRoutes() {
         <Route path="/bpmn/idea-hub" element={<Navigate to="/idea_hub" replace />} />
         <Route path="/idea-hub/*" element={<Navigate to="/idea_hub" replace />} />
 
+        {/* Quality Process: own layout (no sidebar) */}
+        <Route element={<QualityLayout />}>
+          <Route path="/quality_process/*" element={<QualityProcessRoutes />} />
+        </Route>
+
         {/* Main Layout Wrapping Modules */}
         <Route path="/" element={<MainLayout />}>
           <Route index element={<Navigate to="/main" replace />} />
          
           <Route path="idea_hub/*" element={<IdeahubRoutes />} />
-          <Route path="quality_process/*" element={<QualityProcessRoutes />} />
+          {/* <Route path="quality_process/*" element={<QualityProcessRoutes />} /> */}
           <Route path="npd_tool/*" element={<NpdRoutes />} />
         </Route>
       </Route>

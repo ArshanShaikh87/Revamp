@@ -9,8 +9,8 @@ import styles from './ComplaintSearchForm.module.css';
  * createdByOptions: list of names, or null when the user may not use that filter.
  * showAdminCheck: "Check for Admin" checkbox, only for 8D admins.
  */
-export default function ComplaintSearchForm({ onSearch, isLoading, createdByOptions, plantOptions = [], showAdminCheck = false }) {
-  const [filters, setFilters] = useState(DEFAULT_SEARCH_FILTERS);
+export default function ComplaintSearchForm({ initialFilters = DEFAULT_SEARCH_FILTERS, onSearch, isLoading, createdByOptions, plantOptions = [], showAdminCheck = false }) {
+  const [filters, setFilters] = useState(initialFilters);
   const [validationError, setValidationError] = useState('');
 
   const handleChange = (event) => {

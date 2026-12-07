@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import styles from './Modal.module.css';
+import { createPortal } from 'react-dom';
 
 /** size: sm | md | lg | xl */
 export default function Modal({ isOpen, onClose, title, children, footerActions, size = 'md', closeOnOverlay = true, closeOnEsc = true }) {
@@ -22,7 +23,7 @@ export default function Modal({ isOpen, onClose, title, children, footerActions,
 
   if (!isOpen) return null;
 
-  return (
+    return createPortal(
     <div className={styles.overlay} onClick={closeOnOverlay ? onClose : undefined}>
       <div className={`${styles.dialog} ${styles[size] || styles.md}`} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
@@ -34,6 +35,7 @@ export default function Modal({ isOpen, onClose, title, children, footerActions,
         <div className={styles.body}>{children}</div>
         {footerActions && <div className={styles.footer}>{footerActions}</div>}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

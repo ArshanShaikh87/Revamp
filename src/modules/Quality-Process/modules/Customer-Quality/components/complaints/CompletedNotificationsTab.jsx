@@ -8,6 +8,7 @@ import { COMPLAINT_STATUS, CUSTOMER_QUALITY_PATHS } from '../../constants/custom
 import { isPandGCustomer } from '../../utils/complaintNavigation';
 import styles from '../CustomerQualityTabs.module.css';
 import formStyles from './ComplaintSearchForm.module.css';
+import usePersistentState from '../../hooks/usePersistentState';
 
 const STATUS_LABELS = { [COMPLAINT_STATUS.COMPLETED]: 'Completed', [COMPLAINT_STATUS.COMPLETED_WITHOUT_8D]: 'Completed without 8D' };
 
@@ -16,7 +17,7 @@ export default function CompletedNotificationsTab({ isActive }) {
   const navigate = useNavigate();
   const toast = useToast();
   const { userId } = useAuth();
-  const [dates, setDates] = useState({ fromDate: '', toDate: '' });
+  const [dates, setDates] = usePersistentState('quality.customer.completed', { fromDate: '', toDate: '' });
   const [validationError, setValidationError] = useState('');
   const datesRef = useRef(dates);
   const updateDate = (name, value) => {

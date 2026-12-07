@@ -13,6 +13,7 @@ import { COMPLAINT_STATUS, DEFAULT_SEARCH_FILTERS, SAP_DELETED_STATUS } from '..
 import { getComplaintPath, getNextButtonLabel } from '../../utils/complaintNavigation';
 import { isEightDAdmin } from '../../utils/sessionUser';
 import styles from '../CustomerQualityTabs.module.css';
+import usePersistentState from '../../hooks/usePersistentState';
 
 const SLICES = [
   { status: COMPLAINT_STATUS.COMPLETED, label: 'Complete', tone: '--success' },
@@ -30,12 +31,20 @@ export default function SearchTab() {
   const plantOptions = usePlantOptions();
   // Selection is tied to the result list it was made in, so a new search clears it (legacy hid the Next button).
   const [selection, setSelection] = useState({ list: null, ncp: null });
-  const [viewNcp, setViewNcp] = useState(null);
+    const [viewNcp, setViewNcp] = useState(null);
 
-  // Legacy loaded the current fiscal year's complaints as soon as the page opened.
+  // Last searched filters stay saved, so coming back from a notification shows the same inputs and results.
+  const [filters, setFilters] = usePersistentState('quality.customer.searchFilters', DEFAULT_SEARCH_FILTERS);
+  const [initialFilters] = useState(filters);
+
   useEffect(() => {
-    search(DEFAULT_SEARCH_FILTERS);
-  }, [search]);
+    search(initialFilters);
+  }, [search, initialFilters]);
+
+  const handleSearch = (next) => {
+    setFilters(next);
+    search(next);
+  };
 
   // SAP-deleted notifications are not counted in the chart (legacy behaviour).
   const slices = useMemo(
@@ -56,7 +65,8 @@ export default function SearchTab() {
       <div className={styles.layout}>
         <Panel title="Search Notification">
           <ComplaintSearchForm
-            onSearch={search}
+            initialFilters={filters}
+            onSearch={handleSearch}
             isLoading={isLoading}
             createdByOptions={createdByOptions}
             plantOptions={plantOptions}
