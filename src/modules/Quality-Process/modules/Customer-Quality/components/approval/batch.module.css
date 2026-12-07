@@ -1,0 +1,12 @@
+.stack { display: flex; flex-direction: column; gap: 1.5rem; }
+.hint { margin: 0 0 0.75rem; font-size: 0.85rem; color: var(--text-secondary); }
+.muted { margin: 0.5rem 0; font-size: 0.9rem; color: var(--text-secondary); }
+.error { margin: 0 0 0.75rem; font-size: 0.85rem; color: var(--danger); }
+.form { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 1rem; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0.9rem; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; }
+.label { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+.input { height: 40px; min-width: 0; padding: 0 0.75rem; border: 1px solid var(--border-glass); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-size: 0.9rem; }
+.input:focus { outline: none; border-color: var(--primary); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
+.checkbox { width: 18px; height: 18px; accent-color: var(--primary); }

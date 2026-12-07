@@ -7,7 +7,7 @@ import useApprovalForm from '../hooks/useApprovalForm';
 import NotificationSummary from '../components/approval/NotificationSummary';
 import ComplaintDetailsSection from '../components/approval/ComplaintDetailsSection';
 import PreliminaryInvestigationSection from '../components/approval/PreliminaryInvestigationSection';
-import ComingSoonTab from '../components/ComingSoonTab';
+import BatchDetailsTab from '../components/approval/BatchDetailsTab';
 import { COMPLAINT_STATUS, CUSTOMER_QUALITY_BASE_PATH, CUSTOMER_QUALITY_PATHS } from '../constants/customerQualityConstants';
 import styles from '../components/CustomerQualityTabs.module.css';
 import actionStyles from '../components/approval/approval.module.css';
@@ -25,6 +25,7 @@ export default function ApprovalNotiPage() {
   const goToSearch = () => navigate(CUSTOMER_QUALITY_BASE_PATH);
 
   // Legacy "Start 8D": only when 8D was saved as Yes and the notification is in the 8D stage (status 2 / 0).
+  const deliveryNo = detail?.s_delivery_no;
   const status = Number(detail?.n_status);
   const canStart8D = String(detail?.n_8d_approval) === '1' && [COMPLAINT_STATUS.IN_PROGRESS, COMPLAINT_STATUS.COMPLETED].includes(status);
 
@@ -39,13 +40,13 @@ export default function ApprovalNotiPage() {
         />
       ),
     }];
+     // Legacy shows the investigation and batch sections (.8d_status_true) only when 8D is started.
     if (form.approve8d === '1') {
       list.push({ key: 'investigation', label: 'Preliminary Investigation', content: <PreliminaryInvestigationSection form={form} setField={approval.setField} /> });
+      list.push({ key: 'batch', label: 'Batch Details', content: <BatchDetailsTab deliveryNo={deliveryNo} /> });
     }
-    list.push({ key: 'batch', label: 'Batch Details', content: <ComingSoonTab title="Batch Details" /> });
     return list;
-  }, [form, approval.setField, approval.setApprove8d, approval.categories, approval.types, approval.classes]);
-
+  }, [form, deliveryNo, approval.setField, approval.setApprove8d, approval.categories, approval.types, approval.classes]);
   if (!ncpNo) {
     return (
       <div className="page-container">
