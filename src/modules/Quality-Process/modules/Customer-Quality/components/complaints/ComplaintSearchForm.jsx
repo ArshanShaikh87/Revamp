@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button } from '../../../../components/ui';
+import { Button, SelectField, DateField } from '../../../../components/ui';
 import { DEFAULT_SEARCH_FILTERS, SEARCH_STATUS_OPTIONS } from '../../constants/customerQualityConstants';
 import { validateSearchFilters } from '../../utils/searchValidation';
 import styles from './ComplaintSearchForm.module.css';
@@ -9,7 +9,14 @@ import styles from './ComplaintSearchForm.module.css';
  * createdByOptions: list of names, or null when the user may not use that filter.
  * showAdminCheck: "Check for Admin" checkbox, only for 8D admins.
  */
-export default function ComplaintSearchForm({ initialFilters = DEFAULT_SEARCH_FILTERS, onSearch, isLoading, createdByOptions, plantOptions = [], showAdminCheck = false }) {
+export default function ComplaintSearchForm({
+  initialFilters = DEFAULT_SEARCH_FILTERS,
+  onSearch,
+  isLoading,
+  createdByOptions,
+  plantOptions = [],
+  showAdminCheck = false
+}) {
   const [filters, setFilters] = useState(initialFilters);
   const [validationError, setValidationError] = useState('');
 
@@ -34,60 +41,80 @@ export default function ComplaintSearchForm({ initialFilters = DEFAULT_SEARCH_FI
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <div className={styles.fields}>
-        <label className={styles.field}>
-          <span className={styles.label}>Plant</span>
-          <select className={styles.input} name="plant" value={filters.plant} onChange={handleChange}>
-            <option value="">All</option>
-            {plantOptions.map((code) => (
-              <option key={code} value={code}>{code}</option>
-            ))}
-          </select>
-        </label>
+        <SelectField
+          label="Plant"
+          name="plant"
+          value={filters.plant}
+          onChange={handleChange}
+          placeholder="All"
+          options={plantOptions}
+        />
 
         <label className={styles.field}>
           <span className={styles.label}>Customer Name</span>
-          <input className={styles.input} name="customerName" value={filters.customerName} onChange={handleChange} placeholder="Enter Customer Name" maxLength={60} />
+          <input
+            className={styles.input}
+            name="customerName"
+            value={filters.customerName}
+            onChange={handleChange}
+            placeholder="Enter Customer Name"
+            maxLength={60}
+          />
         </label>
 
         <label className={styles.field}>
           <span className={styles.label}>Notification No</span>
-          <input className={styles.input} name="ncpNumber" value={filters.ncpNumber} onChange={handleChange} placeholder="Enter NCP number" maxLength={30} />
+          <input
+            className={styles.input}
+            name="ncpNumber"
+            value={filters.ncpNumber}
+            onChange={handleChange}
+            placeholder="Enter NCP number"
+            maxLength={30}
+          />
         </label>
 
-        <label className={styles.field}>
-          <span className={styles.label}>Status</span>
-          <select className={styles.input} name="status" value={filters.status} onChange={handleChange}>
-            {SEARCH_STATUS_OPTIONS.map(({ value, label }) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-        </label>
+        <SelectField
+          label="Status"
+          name="status"
+          value={filters.status}
+          onChange={handleChange}
+          options={SEARCH_STATUS_OPTIONS}
+        />
 
-        <label className={styles.field}>
-          <span className={styles.label}>From Date</span>
-          <input className={styles.input} type="date" name="fromDate" value={filters.fromDate} onChange={handleChange} />
-        </label>
+        <DateField
+          label="From Date"
+          name="fromDate"
+          value={filters.fromDate}
+          onChange={handleChange}
+        />
 
-        <label className={styles.field}>
-          <span className={styles.label}>To Date</span>
-          <input className={styles.input} type="date" name="toDate" value={filters.toDate} onChange={handleChange} />
-        </label>
+        <DateField
+          label="To Date"
+          name="toDate"
+          value={filters.toDate}
+          onChange={handleChange}
+        />
 
         {createdByOptions && (
-          <label className={styles.field}>
-            <span className={styles.label}>Created By</span>
-            <select className={styles.input} name="createdBy" value={filters.createdBy} onChange={handleChange}>
-              <option value="">All</option>
-              {createdByOptions.map((name) => (
-                <option key={name} value={name}>{name}</option>
-              ))}
-            </select>
-          </label>
+          <SelectField
+            label="Created By"
+            name="createdBy"
+            value={filters.createdBy}
+            onChange={handleChange}
+            placeholder="All"
+            options={createdByOptions}
+          />
         )}
 
         {showAdminCheck && (
           <label className={`${styles.field} ${styles.check}`}>
-            <input type="checkbox" name="adminCheck" checked={filters.adminCheck} onChange={handleChange} />
+            <input
+              type="checkbox"
+              name="adminCheck"
+              checked={filters.adminCheck}
+              onChange={handleChange}
+            />
             Check for Admin
           </label>
         )}
@@ -97,7 +124,7 @@ export default function ComplaintSearchForm({ initialFilters = DEFAULT_SEARCH_FI
 
       <div className={styles.actions}>
         <Button type="submit" variant="success" loading={isLoading}>Search</Button>
-        <Button variant="secondary" onClick={handleReset} disabled={isLoading}>Reset</Button>
+        <Button type="button" variant="secondary" onClick={handleReset} disabled={isLoading}>Reset</Button>
       </div>
     </form>
   );

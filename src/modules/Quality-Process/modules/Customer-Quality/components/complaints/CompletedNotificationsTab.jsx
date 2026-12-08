@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../../../context/AuthContext';
-import { Button, DataTable, Panel, StatusBadge, useToast } from '../../../../components/ui';
+import { Button, DataTable, DateField, Panel, StatusBadge, useToast } from '../../../../components/ui';
 import { getCompletedComplaints, hasReportData } from '../../../../services/customer/complaintApi';
 import useAsyncList from '../../hooks/useAsyncList';
 import { COMPLAINT_STATUS, CUSTOMER_QUALITY_PATHS } from '../../constants/customerQualityConstants';
@@ -82,14 +82,8 @@ export default function CompletedNotificationsTab({ isActive }) {
     <Panel title="Completed Notifications">
       <form className={formStyles.form} onSubmit={handleSearch} noValidate>
         <div className={formStyles.fields}>
-          <label className={formStyles.field}>
-            <span className={formStyles.label}>From Date</span>
-            <input className={formStyles.input} type="date" value={dates.fromDate} onChange={(e) => updateDate('fromDate', e.target.value)} />
-          </label>
-          <label className={formStyles.field}>
-            <span className={formStyles.label}>To Date</span>
-            <input className={formStyles.input} type="date" value={dates.toDate} onChange={(e) => updateDate('toDate', e.target.value)} />
-          </label>
+<DateField label="From Date" value={dates.fromDate} onChange={(e) => updateDate('fromDate', e.target.value)} />
+<DateField label="To Date" value={dates.toDate} onChange={(e) => updateDate('toDate', e.target.value)} />
         </div>
         {validationError && <p className={formStyles.error} role="alert">{validationError}</p>}
         <div className={formStyles.actions}>

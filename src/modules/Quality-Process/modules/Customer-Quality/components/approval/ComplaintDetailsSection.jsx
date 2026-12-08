@@ -4,7 +4,7 @@ import {
   BUSINESS_CENTER_OPTIONS, COMPLAINT_DUE_OPTIONS, COMPLAINT_NATURE_OPTIONS, COMPLAINT_TYPE_OPTIONS,
   CUSTOMER_RISK_OPTIONS, DEFECT_CLASS_FALLBACK, EIGHT_D_OPTIONS, PROCESS_OPTIONS,
 } from '../../constants/approvalConstants';
-import formStyles from '../complaints/ComplaintSearchForm.module.css';
+import { DateField, SelectField as UiSelectField } from '../../../../components/ui';
 import styles from './approval.module.css';
 
 /** Keeps the saved value selectable even when the dropdown list (API) does not contain it. */
@@ -12,14 +12,16 @@ const withCurrent = (list, current) => (current && !list.includes(current) ? [cu
 
 function SelectField({ label, value, options, placeholder, onChange, disabled }) {
   return (
-    <label className={formStyles.field}>
-      <span className={formStyles.label}>{label}</span>
-      <select className={formStyles.input} value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
-        <option value="">{placeholder}</option>
-        {options.map((option) => <option key={option} value={option}>{option}</option>)}
-      </select>
-    </label>
+    <UiSelectField
+      label={label}
+      value={value}
+      options={options}
+      placeholder={placeholder}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value)}
+    />
   );
+
 }
 
 /** Tab "Complaint Details" (legacy #cd). */
@@ -44,14 +46,8 @@ export default function ComplaintDetailsSection({ form, setField, setApprove8d, 
           <input type="checkbox" checked={form.compSamp} onChange={(e) => setField('compSamp', e.target.checked)} />
           6 Complaint Sample received
         </label>
-        <label className={formStyles.field}>
-          <span className={formStyles.label}>Sample Requested Date</span>
-          <input className={formStyles.input} type="date" value={form.samplReqDate} onChange={(e) => setField('samplReqDate', e.target.value)} />
-        </label>
-        <label className={formStyles.field}>
-          <span className={formStyles.label}>Sample Receipt Date</span>
-          <input className={formStyles.input} type="date" value={form.samplReciptDate} onChange={(e) => setField('samplReciptDate', e.target.value)} />
-        </label>
+        <DateField label="Sample Requested Date" value={form.samplReqDate} onChange={(e) => setField('samplReqDate', e.target.value)} />
+<DateField label="Sample Receipt Date" value={form.samplReciptDate} onChange={(e) => setField('samplReciptDate', e.target.value)} />
       </div>
 
       <ChoiceGroup label="7 Customer risk assesment" name="custRisk" options={CUSTOMER_RISK_OPTIONS} value={form.custRisk} onChange={(v) => setField('custRisk', v)} />

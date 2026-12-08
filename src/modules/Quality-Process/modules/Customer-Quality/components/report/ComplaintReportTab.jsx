@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import usePersistentState from '../../hooks/usePersistentState';
 import { useAuth } from '../../../../../../context/AuthContext';
-import { Button, DataTable, Panel } from '../../../../components/ui';
+import { Button, DataTable, DateField, Panel, SelectField } from '../../../../components/ui';
 import { getComplaintReport } from '../../../../services/customer/complaintApi';
 import useAsyncList from '../../hooks/useAsyncList';
 import {
@@ -102,23 +102,15 @@ export default function ComplaintReportTab({ isActive }) {
     </label>
   );
 
-  const selectField = (name, label, options) => (
-    <label className={formStyles.field}>
-      <span className={formStyles.label}>{label}</span>
-      <select
-        className={formStyles.input}
-        name={name}
-        value={filters[name] || ''}
-        onChange={handleChange}
-      >
-        <option value="">Select {label}</option>
-        {options.map(({ value, label: text }) => (
-          <option key={value} value={value}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
+const selectField = (name, label, options) => (
+  <SelectField
+    label={label}
+    name={name}
+    value={filters[name] || ''}
+    onChange={handleChange}
+    placeholder={`Select ${label}`}
+    options={options}
+  />
   );
 
   return (
@@ -128,26 +120,8 @@ export default function ComplaintReportTab({ isActive }) {
           {selectField('businessCenter', 'Business Center', BUSINESS_CENTER_FILTER_OPTIONS)}
           {selectField('processType', 'Process Name', PROCESS_FILTER_OPTIONS)}
           {TEXT_FIELDS.map(textField)}
-          <label className={formStyles.field}>
-            <span className={formStyles.label}>Date From</span>
-            <input
-              className={formStyles.input}
-              type="date"
-              name="fromDate"
-              value={filters.fromDate || ''}
-              onChange={handleChange}
-            />
-          </label>
-          <label className={formStyles.field}>
-            <span className={formStyles.label}>Date To</span>
-            <input
-              className={formStyles.input}
-              type="date"
-              name="toDate"
-              value={filters.toDate || ''}
-              onChange={handleChange}
-            />
-          </label>
+          <DateField label="Date From" name="fromDate" value={filters.fromDate} onChange={handleChange} />
+          <DateField label="Date To" name="toDate" value={filters.toDate} onChange={handleChange} />
         </div>
 
         {validationError && (

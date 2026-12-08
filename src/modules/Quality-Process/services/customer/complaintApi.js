@@ -42,7 +42,8 @@ export const getCreatedByOptions = async (userId, signal) => {
   if (asList(access).length !== 1) return null;
 
   const names = await api.postForm(`${QL_PRO}/getCreatedNames`, { locId: CREATED_BY_FILTER_PLANT_ID }, { signal });
-  return asList(names).map((row) => row.s_sap_created_by);
+  // DB may hold NULL created_by rows; keep only real names so the dropdown stays valid.
+  return asList(names).map((row) => row.s_sap_created_by).filter(Boolean);
 };
 
 /** Plant codes for the "Plant" filter (legacy plant_drpdwn). */
