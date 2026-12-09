@@ -17,6 +17,7 @@
   line-height: 1.2;
   transition: border-color 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
 }
+.multiline { height: auto; min-height: 90px; padding-top: 0.55rem; padding-bottom: 0.55rem; line-height: 1.4; font-family: inherit; resize: vertical; }
 .sm { height: 34px; font-size: 0.8rem; }
 .lg { height: 40px; font-size: 0.9rem; }
 

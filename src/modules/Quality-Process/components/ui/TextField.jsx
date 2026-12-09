@@ -13,10 +13,12 @@ export default function TextField({
   required = false,
   error = '',
   size = 'md',
+  multiline = false,
   className = '',
   ...props
 }) {
-  const controlClass = [styles.control, size !== 'md' && styles[size], error && styles.invalid].filter(Boolean).join(' ');
+  const Control = multiline ? 'textarea' : 'input';
+  const controlClass = [styles.control, size !== 'md' && styles[size], multiline && styles.multiline, error && styles.invalid].filter(Boolean).join(' ');
 
   return (
     <label className={[styles.field, className].filter(Boolean).join(' ')}>
@@ -26,9 +28,10 @@ export default function TextField({
           {required && <span className={styles.required} aria-hidden="true">*</span>}
         </span>
       )}
-      <input
+      <Control
         className={controlClass}
-        type={type}
+        type={multiline ? undefined : type}
+        rows={multiline ? 3 : undefined}
         name={name}
         value={value ?? ''}
         onChange={onChange}

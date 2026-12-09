@@ -6,8 +6,9 @@ import useQueryParams from '../../../hooks/useQueryParams';
 import useEightDComplaint from '../hooks/useEightDComplaint';
 import NotificationSummary from '../components/approval/NotificationSummary';
 import ComingSoonTab from '../components/ComingSoonTab';
+import ProblemDefinitionTab from '../components/eightD/ProblemDefinitionTab';
 import TeamTab from '../components/eightD/TeamTab';
-import { CUSTOMER_QUALITY_BASE_PATH } from '../constants/customerQualityConstants';
+import { COMPLAINT_STATUS, CUSTOMER_QUALITY_BASE_PATH } from '../constants/customerQualityConstants';
 import { EIGHT_D_TABS } from '../constants/eightDConstants';
 import pageStyles from '../components/CustomerQualityTabs.module.css';
 import styles from '../components/eightD/eightD.module.css';
@@ -25,14 +26,15 @@ export default function EightDPage() {
   const index = EIGHT_D_TABS.findIndex((tab) => tab.key === activeKey);
   const percent = Math.round(((index + 1) / EIGHT_D_TABS.length) * 100);
 
-  const tabs = useMemo(
-    () =>
-      EIGHT_D_TABS.map((tab) => ({
-        ...tab,
-        content: tab.key === 'd1' ? <TeamTab ncpNo={ncpNo} userId={userId} /> : <ComingSoonTab title={tab.label} />,
-      })),
-    [ncpNo, userId]
-  );
+  const canEdit = Number(detail?.n_status) === COMPLAINT_STATUS.IN_PROGRESS; // legacy saves only while 8D is in progress
+
+  const tabs = useMemo(() => {
+    const contentByKey = {
+      d1: <TeamTab ncpNo={ncpNo} userId={userId} />,
+      d2: <ProblemDefinitionTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onSaved={() => setActiveKey('d3')} />,
+    };
+    return EIGHT_D_TABS.map((tab) => ({ ...tab, content: contentByKey[tab.key] ?? <ComingSoonTab title={tab.label} /> }));
+  }, [ncpNo, userId, canEdit]);
 
   if (!ncpNo) {
     return (

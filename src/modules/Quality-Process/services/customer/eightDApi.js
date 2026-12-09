@@ -1,3 +1,4 @@
+import { buildProblemDefinitionPayload } from '../../modules/Customer-Quality/utils/problemDefinition';
 import api from '../apiClient';
 
 const QL_PRO = '/qlPro';
@@ -60,3 +61,11 @@ export const getUserDepartment = async (userName, signal) => {
   const response = await api.postJson(`${QL_PRO}/getUserDept`, { user_name: userName }, { signal });
   return response?.success ? response.s_dept || '' : '';
 };
+/** D2: the saved 8D record of a notification, or null when the notification is not found (legacy getByIDQlNoti). */
+export const getEightDRecord = async (ncpNo, signal) => {
+  const response = await api.postJson(`${QL_PRO}/getByIDQlNoti`, { id: ncpNo }, { signal });
+  return asList(asList(response)[0])[0] ?? null;
+};
+
+/** D2: saves the problem definition (legacy getNotiFicationDet -> insertQlNoti). */
+export const saveProblemDefinition = (data) => api.postJson(`${QL_PRO}/insertQlNoti`, buildProblemDefinitionPayload(data));

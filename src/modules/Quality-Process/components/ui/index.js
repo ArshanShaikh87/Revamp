@@ -16,3 +16,4 @@ export { default as SelectField } from './SelectField';
 export { default as DateField } from './DateField';
 export { default as TextField } from './TextField';
 export { default as SearchableSelect } from './SearchableSelect';
+export { default as RichTextEditor } from './RichTextEditor';
