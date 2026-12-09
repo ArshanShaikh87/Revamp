@@ -1,0 +1,62 @@
+import api from '../apiClient';
+
+const QL_PRO = '/qlPro';
+
+/** Backend answers with an array; anything else is treated as "no rows". */
+const asList = (response) => (Array.isArray(response) ? response : []);
+
+/** Legacy type stored for D1 team rows in tbl_qlt_user (the spelling is the one in the database). */
+export const TEAM_MEMBER_TYPE = 'CREAETEAM';
+
+/** Legacy write endpoints answer { message: 'Success' }; anything else means the change was not saved. */
+const assertSuccess = (response) => {
+  if (response?.message !== 'Success') throw new Error('Request was not successful');
+  return response;
+};
+
+/** Today as YYYY-MM-DD in the user's own time zone. */
+const today = () => new Date().toLocaleDateString('en-CA');
+
+/** D1: members of the team of one notification (legacy get_member_data, only the CREAETEAM rows). */
+export const getTeamMembers = async (ncpNo, signal) => {
+  const rows = await api.get(`${QL_PRO}/get_member_data`, { id: ncpNo }, { signal });
+  return asList(rows).filter((row) => row.s_type === TEAM_MEMBER_TYPE);
+};
+
+/**
+ * D1: adds a team member, or updates one when memberId is given (legacy add_qlty_user).
+ * The backend inserts when n_user_no is '' and updates the row otherwise.
+ */
+export const saveTeamMember = async ({ ncpNo, userId, memberId, name, department, plant }) =>
+  assertSuccess(
+    await api.postJson(`${QL_PRO}/add_qlty_user`, {
+      col1: name,
+      col2: department,
+      col3: plant,
+      col4: TEAM_MEMBER_TYPE,
+      col5: today(),
+      n_user_no: memberId ?? '',
+      s_ncp_no: ncpNo,
+      uid: userId,
+    })
+  );
+
+/** D1: removes one team member (legacy rm_user). */
+export const removeTeamMember = async (memberId) => assertSuccess(await api.postJson(`${QL_PRO}/rm_user`, { id: memberId }));
+
+/** Names for the "who" dropdowns of the 8D form: the e-mail ids of all users (legacy get_custcom_ReportPerson). */
+export const getEmployeeOptions = async (signal) => {
+  const rows = await api.postJson('/ComplaintRoutes/get_custcom_ReportPerson', {}, { signal });
+  // The users table can repeat an e-mail id (in other letter case, or padded with spaces); the dropdown needs each user once.
+  const byLowerCase = new Map();
+  asList(rows).forEach((row) => {
+    const email = String(row.S_EMAIL_ID ?? '').trim();
+    if (email && !byLowerCase.has(email.toLowerCase())) byLowerCase.set(email.toLowerCase(), email);
+  });
+  return [...byLowerCase.values()];
+};
+/** Department of a user, or '' when it is not known (legacy getUserDept). */
+export const getUserDepartment = async (userName, signal) => {
+  const response = await api.postJson(`${QL_PRO}/getUserDept`, { user_name: userName }, { signal });
+  return response?.success ? response.s_dept || '' : '';
+};
