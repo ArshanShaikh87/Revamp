@@ -1,0 +1,33 @@
+.tagline { margin: 0 0 1rem; font-size: 0.85rem; color: #d9822b; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+.toolbarNote { font-size: 0.8rem; color: var(--text-secondary); }
+.note { margin: 0 0 1rem; font-size: 0.85rem; color: var(--text-secondary); }
+.error { margin: 0 0 1rem; font-size: 0.85rem; color: var(--danger); }
+
+.table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border-glass); border-radius: 10px; }
+.table th {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--bg-secondary);
+  background: var(--primary);
+}
+.table th:first-child { border-top-left-radius: 9px; }
+.table th:last-child { border-top-right-radius: 9px; }
+.table td { padding: 0.6rem 0.75rem; vertical-align: top; border-top: 1px solid var(--border-glass); font-size: 0.85rem; color: var(--text-primary); }
+.table tbody tr:first-child td { border-top: none; }
+
+/* Column widths (table-layout: fixed): What and Remarks share the space the other columns leave. */
+.colNumber { width: 3.5rem; }
+.colWhat { width: 24%; }
+.colWhen { width: 10.5rem; }
+.colWho { width: 14rem; }
+.colDepartment { width: 10rem; }
+.colSave { width: 5.5rem; }
+.number { color: var(--text-secondary); }
+
+@media (max-width: 1100px) {
+  .scroll { overflow-x: auto; }
+  .table { min-width: 1000px; }
+}

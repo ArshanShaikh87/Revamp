@@ -48,6 +48,7 @@ export default function SearchableSelect({
   onChange,
   options = [],
   placeholder = 'Search or select',
+  ariaLabel,
   disabled = false,
   required = false,
   error = '',
@@ -122,6 +123,7 @@ export default function SearchableSelect({
           aria-expanded={isOpen}
           aria-controls={listId}
           aria-autocomplete="list"
+          aria-label={ariaLabel}
           aria-invalid={error ? true : undefined}
           autoComplete="off"
           disabled={disabled}

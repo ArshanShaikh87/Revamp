@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../../context/AuthContext';
-import { Button, PageHeader, Panel, Tabs } from '../../../components/ui';
+import { Button, PageHeader, Panel, Tabs, useToast } from '../../../components/ui';
 import useQueryParams from '../../../hooks/useQueryParams';
 import useEightDComplaint from '../hooks/useEightDComplaint';
 import NotificationSummary from '../components/approval/NotificationSummary';
@@ -12,6 +12,7 @@ import { COMPLAINT_STATUS, CUSTOMER_QUALITY_BASE_PATH } from '../constants/custo
 import { EIGHT_D_TABS } from '../constants/eightDConstants';
 import pageStyles from '../components/CustomerQualityTabs.module.css';
 import styles from '../components/eightD/eightD.module.css';
+import ContainmentTab from '../components/eightD/ContainmentTab';
 
 /** 8D form of a notification (legacy /quality_process = sprReport.html). Step 1: page shell + D1 Create Team. */
 export default function EightDPage() {
@@ -22,7 +23,8 @@ export default function EightDPage() {
   const { detail, status, reload } = useEightDComplaint(ncpNo);
   const [activeKey, setActiveKey] = useState(EIGHT_D_TABS[0].key);
   const goToSearch = () => navigate(CUSTOMER_QUALITY_BASE_PATH);
-
+  const toast = useToast();
+  const [nextBlock, setNextBlock] = useState(''); // message while D3 requires the assigned users to be mailed first
   const index = EIGHT_D_TABS.findIndex((tab) => tab.key === activeKey);
   const percent = Math.round(((index + 1) / EIGHT_D_TABS.length) * 100);
 
@@ -31,10 +33,18 @@ export default function EightDPage() {
   const tabs = useMemo(() => {
     const contentByKey = {
       d1: <TeamTab ncpNo={ncpNo} userId={userId} />,
+      d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={setNextBlock} />,
       d2: <ProblemDefinitionTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onSaved={() => setActiveKey('d3')} />,
     };
     return EIGHT_D_TABS.map((tab) => ({ ...tab, content: contentByKey[tab.key] ?? <ComingSoonTab title={tab.label} /> }));
-  }, [ncpNo, userId, canEdit]);
+    }, [ncpNo, userId, canEdit, detail, params.status]);
+  const goNext = () => {
+  if (activeKey === 'd3' && nextBlock) {
+    toast.error(nextBlock);
+    return;
+  }
+  setActiveKey(EIGHT_D_TABS[index + 1].key);
+};
 
   if (!ncpNo) {
     return (

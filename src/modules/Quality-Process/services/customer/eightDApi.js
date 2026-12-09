@@ -69,3 +69,40 @@ export const getEightDRecord = async (ncpNo, signal) => {
 
 /** D2: saves the problem definition (legacy getNotiFicationDet -> insertQlNoti). */
 export const saveProblemDefinition = (data) => api.postJson(`${QL_PRO}/insertQlNoti`, buildProblemDefinitionPayload(data));
+
+/** Type stored for D3 rows in the detail table. */
+export const CONTAINMENT_TYPE = 'CA';
+
+/** D3: saved containment actions of a notification (legacy getDetailTable, only the CA rows). */
+export const getContainmentActions = async (ncpNo, signal) => {
+  const rows = await api.postJson(`${QL_PRO}/getDetailTable`, { id: ncpNo }, { signal });
+  return asList(rows).filter((row) => row.s_type === CONTAINMENT_TYPE);
+};
+
+/** D3: saves one row; the backend updates it when detailId is given and inserts it otherwise (legacy addActionCA_qp). */
+export const saveContainmentAction = ({ ncpNo, actionKey, detailId, when, who, department, remarks }) =>
+  api.postJson(`${QL_PRO}/addActionCA_qp`, {
+    s_reviw_detail: actionKey,
+    col2: when,
+    col3: who,
+    col4: remarks,
+    s_ncp_no: ncpNo,
+    s_type: CONTAINMENT_TYPE,
+    idd: detailId ?? '',
+    SELCT_1: '',
+    dept_col: department,
+  });
+
+/** D3: tells the assigned users that actions are waiting for them (legacy sendAssignedMail). */
+export const sendAssignedMail = ({ ncpNo, assignedUsers, sentBy, complaintStatus, productName, complaintDescription, customerName }) =>
+  api.postJson(`${QL_PRO}/sendAssignedMail`, {
+    assignedUsers,
+    assigned_users: assignedUsers,
+    sentBy,
+    sts: complaintStatus,
+    tab: '3',
+    prod_name: productName,
+    comp_desc: complaintDescription,
+    cust_nm: customerName,
+    ncp: ncpNo,
+  });

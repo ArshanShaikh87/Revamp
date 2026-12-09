@@ -13,6 +13,8 @@ export const EIGHT_D_TABS = Object.freeze([
   { key: 'review', label: 'Review - Documents / Systems' },
   { key: 'closure', label: 'Problem Closure & Sign-off' },
 ]);
+
+
 /** D2 "Problem Breakdown" rows (legacy sprReport.html #2). The names are the JSON keys the legacy reports read. */
 export const PROBLEM_BREAKDOWN_FIELDS = Object.freeze([
   { name: 'problem_text', label: 'What is the problem?', hint: 'Describe Issue, What went Wrong, etc.', multiline: true },
@@ -46,3 +48,25 @@ export const DESCRIPTION_IMAGE_RULES = Object.freeze({
   acceptedTypes: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'],
   maxBytes: 1024 * 1024,
 });
+
+/**
+ * D3 rows (legacy #3). `key` is the value the backend stores in s_reviw_detail for the row;
+ * it must not change, otherwise rows saved by the legacy page are not found again.
+ */
+export const CONTAINMENT_ACTIONS = Object.freeze([
+  { key: 'Tubes -', what: 'Check stock at Customer warehouse', placeholder: 'Eg. Hold Batch kept on hold for joint inspection' },
+  { key: 'Checked stock on shop floor', what: 'Check stock in Own warehouse', placeholder: 'Eg. Blocked the affected batches.' },
+  { key: 'Checked stock on transit', what: 'Check material in Transit', placeholder: 'Eg. Recalled the batches released from the factory' },
+  { key: 'Quality Alert number', what: 'Check material In production', placeholder: 'Eg. Blocked the affected batches available on shopfloor for inspection.' },
+  { key: 'SAP Update', what: 'Awareness to the team ( rapid communication on shopfloor and every touch points)', placeholder: 'Eg. Quality Alert released and awareness provided to team' },
+  {
+    key: 'History Folder Update',
+    what: 'Risk Assessment (Similar product for the same customer and same product for different customer)',
+    placeholder: 'Eg. Completed Verified the risk in other variants produced before and after this batch',
+  },
+  {
+    key: 'Additional action',
+    what: 'Additional action in place to avoid till we have root cause and CAPA done (such additional check points, increase freq etc)',
+    placeholder: 'Eg. Additional checks installed to inspect 100% tubes visually.',
+  },
+]);
