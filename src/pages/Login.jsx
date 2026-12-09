@@ -27,10 +27,12 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const baseUrl = "http://localhost:9000";
-      
-      const response = await fetch(`${baseUrl}/login`, {
+      // Same-origin (Vite proxy in dev) so the session cookie set by /login is stored
+      // and sent with later /qlPro calls. Hitting localhost:9000 directly is cross-origin
+      // and the cookie would never reach the proxied API -> 401 "Session expired".
+      const response = await fetch('/login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
         },

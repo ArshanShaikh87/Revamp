@@ -23,7 +23,8 @@ export default defineConfig(({ mode }) => {
   const prefix = env.VITE_API_PREFIX || ''
 
   // Legacy backend route groups the Quality-Process module calls.
-  const proxiedRoutes = ['/qlPro', '/ComplaintRoutes', '/global']
+  // '/login' must be proxied too so the session cookie is set on the dev origin (localhost:5173).
+  const proxiedRoutes = ['/qlPro', '/ComplaintRoutes', '/global', '/login']
   const proxy = Object.fromEntries(
     proxiedRoutes.map((route) => [`${prefix}${route}`, { target: env.VITE_PROXY_TARGET, changeOrigin: true }])
   )
