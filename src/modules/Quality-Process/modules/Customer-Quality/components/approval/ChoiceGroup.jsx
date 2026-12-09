@@ -1,10 +1,10 @@
 import React from 'react';
 import styles from './approval.module.css';
 
-/** Radio group (legacy <input type="radio" name=...> rows). options: [{ value, label }] */
-export default function ChoiceGroup({ label, name, options, value, onChange }) {
+/** Radio group (legacy <input type="radio" name=...> rows). options: [{ value, label }]. `error` is shown under the options. */
+export default function ChoiceGroup({ label, name, options, value, onChange, error }) {
   return (
-    <fieldset className={styles.group}>
+    <fieldset id={`field-${name}`} className={styles.group} aria-invalid={error ? true : undefined}>
       <legend className={styles.legend}>{label}</legend>
       <div className={styles.options}>
         {options.map((option) => (
@@ -14,6 +14,7 @@ export default function ChoiceGroup({ label, name, options, value, onChange }) {
           </label>
         ))}
       </div>
+      {error && <p className={styles.error} role="alert">{error}</p>}
     </fieldset>
   );
 }

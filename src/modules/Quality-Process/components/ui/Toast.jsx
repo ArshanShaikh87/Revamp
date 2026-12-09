@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import styles from './Toast.module.css';
 
@@ -7,6 +8,8 @@ const ToastContext = createContext(null);
 /**
  * One toast for all Quality-Process submodules (replaces legacy showToast / showCustomToast).
  * Mount <ToastProvider> once, in QualityProcessRoutes, not in the global App.
+ * The stack is portaled to <body>: the page container has a transform (fade-in animation), and a
+ * transformed ancestor makes position:fixed scroll with the page instead of staying on the screen.
  */
 export function ToastProvider({ children }) {
   const [items, setItems] = useState([]);
@@ -40,16 +43,19 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className={styles.stack} aria-live="polite">
-        {items.map((t) => (
-          <div key={t.id} className={`${styles.toast} ${styles[t.type] || ''}`} role="status">
-            <span className={styles.msg}>{t.message}</span>
-            <button type="button" className={styles.close} onClick={() => dismiss(t.id)} aria-label="Dismiss">
-              <X size={14} />
-            </button>
-          </div>
-        ))}
-      </div>
+      {createPortal(
+        <div className={styles.stack} aria-live="polite">
+          {items.map((t) => (
+            <div key={t.id} className={`${styles.toast} ${styles[t.type] || ''}`} role="status">
+              <span className={styles.msg}>{t.message}</span>
+              <button type="button" className={styles.close} onClick={() => dismiss(t.id)} aria-label="Dismiss">
+                <X size={14} />
+              </button>
+            </div>
+          ))}
+        </div>,
+        document.body
+      )}
     </ToastContext.Provider>
   );
 }

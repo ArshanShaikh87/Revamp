@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './approval.module.css';
 
-function CheckWithText({ checked, onCheck, label, text, onText, textLabel, placeholder }) {
+function CheckWithText({ checked, onCheck, label, text, onText, textLabel, placeholder, name, error }) {
   return (
     <div className={styles.block}>
       <label className={styles.checkRow}>
@@ -9,14 +9,20 @@ function CheckWithText({ checked, onCheck, label, text, onText, textLabel, place
         {label}
       </label>
       {checked && onText && (
-        <textarea className={styles.textarea} value={text} onChange={(e) => onText(e.target.value)} aria-label={textLabel} placeholder={placeholder} />
+        <>
+          <textarea
+            id={`field-${name}`} className={styles.textarea} value={text} onChange={(e) => onText(e.target.value)}
+            aria-label={textLabel} placeholder={placeholder} aria-invalid={error ? true : undefined}
+          />
+          {error && <p className={styles.error} role="alert">{error}</p>}
+        </>
       )}
     </div>
   );
 }
 
 /** Tab "Preliminary Investigation" (legacy #pi). Only shown when 8D is started. */
-export default function PreliminaryInvestigationSection({ form, setField }) {
+export default function PreliminaryInvestigationSection({ form, errors, setField }) {
   return (
     <div>
       <div className={styles.block}>
@@ -28,6 +34,7 @@ export default function PreliminaryInvestigationSection({ form, setField }) {
           <CheckWithText
             checked={form.retainedChecked} onCheck={(v) => setField('retainedChecked', v)} label="Retained samples checked ?"
             text={form.retainedText} onText={(v) => setField('retainedText', v)} textLabel="Observation" placeholder="Observation"
+            name="retainedText" error={errors.retainedText}
           />
         )}
       </div>
@@ -35,6 +42,7 @@ export default function PreliminaryInvestigationSection({ form, setField }) {
       <CheckWithText
         checked={form.prodLogChecked} onCheck={(v) => setField('prodLogChecked', v)} label="2 Production log book checked ?"
         text={form.prodLogText} onText={(v) => setField('prodLogText', v)} textLabel="Production log book observation" placeholder="Observation"
+        name="prodLogText" error={errors.prodLogText}
       />
 
       <div className={styles.block}>

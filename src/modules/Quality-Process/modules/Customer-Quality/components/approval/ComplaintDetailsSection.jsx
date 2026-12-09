@@ -10,7 +10,7 @@ import styles from './approval.module.css';
 /** Keeps the saved value selectable even when the dropdown list (API) does not contain it. */
 const withCurrent = (list, current) => (current && !list.includes(current) ? [current, ...list] : list);
 
-function SelectField({ label, value, options, placeholder, onChange, disabled }) {
+function SelectField({ name, label, value, options, placeholder, onChange, disabled, error }) {
   return (
     <UiSelectField
       label={label}
@@ -18,6 +18,8 @@ function SelectField({ label, value, options, placeholder, onChange, disabled })
       options={options}
       placeholder={placeholder}
       disabled={disabled}
+      error={error}
+      id={`field-${name}`}
       onChange={(e) => onChange(e.target.value)}
     />
   );
@@ -25,21 +27,21 @@ function SelectField({ label, value, options, placeholder, onChange, disabled })
 }
 
 /** Tab "Complaint Details" (legacy #cd). */
-export default function ComplaintDetailsSection({ form, setField, setApprove8d, categories, types, classes }) {
+export default function ComplaintDetailsSection({ form, errors, setField, setApprove8d, categories, types, classes }) {
   return (
     <div>
-      <ChoiceGroup label="1 Complaint Type" name="compType" options={COMPLAINT_TYPE_OPTIONS} value={form.compType} onChange={(v) => setField('compType', v)} />
-      <ChoiceGroup label="2 Complaint due to" name="compDue" options={COMPLAINT_DUE_OPTIONS} value={form.compDue} onChange={(v) => setField('compDue', v)} />
-      <ChoiceGroup label="3 Nature of complaint" name="compNatu" options={COMPLAINT_NATURE_OPTIONS} value={form.compNatu} onChange={(v) => setField('compNatu', v)} />
-      <ChoiceGroup label="4 Business Center" name="bussiCenter" options={BUSINESS_CENTER_OPTIONS} value={form.bussiCenter} onChange={(v) => setField('bussiCenter', v)} />
+      <ChoiceGroup label="1 Complaint Type" name="compType" error={errors.compType} options={COMPLAINT_TYPE_OPTIONS} value={form.compType} onChange={(v) => setField('compType', v)} />
+      <ChoiceGroup label="2 Complaint due to" name="compDue" error={errors.compDue} options={COMPLAINT_DUE_OPTIONS} value={form.compDue} onChange={(v) => setField('compDue', v)} />
+      <ChoiceGroup label="3 Nature of complaint" name="compNatu" error={errors.compNatu} options={COMPLAINT_NATURE_OPTIONS} value={form.compNatu} onChange={(v) => setField('compNatu', v)} />
+      <ChoiceGroup label="4 Business Center" name="bussiCenter" error={errors.bussiCenter} options={BUSINESS_CENTER_OPTIONS} value={form.bussiCenter} onChange={(v) => setField('bussiCenter', v)} />
 
       <div className={styles.fieldGrid}>
-        <SelectField label="Defect Category" placeholder="Select Defect Category" value={form.defectCategory} options={withCurrent(categories, form.defectCategory)} onChange={(v) => setField('defectCategory', v)} />
-        <SelectField label="Defect Type" placeholder="Select Defect Type" value={form.defectType} options={withCurrent(types, form.defectType)} disabled={!form.defectCategory} onChange={(v) => setField('defectType', v)} />
-        <SelectField label="Defect Class" placeholder="Please select Defect Class" value={form.defectClass} options={withCurrent(classes.length ? classes : DEFECT_CLASS_FALLBACK, form.defectClass)} onChange={(v) => setField('defectClass', v)} />
+        <SelectField name="defectCategory" error={errors.defectCategory} label="Defect Category" placeholder="Select Defect Category" value={form.defectCategory} options={withCurrent(categories, form.defectCategory)} onChange={(v) => setField('defectCategory', v)} />
+        <SelectField name="defectType" error={errors.defectType} label="Defect Type" placeholder="Select Defect Type" value={form.defectType} options={withCurrent(types, form.defectType)} disabled={!form.defectCategory} onChange={(v) => setField('defectType', v)} />
+        <SelectField name="defectClass" error={errors.defectClass} label="Defect Class" placeholder="Please select Defect Class" value={form.defectClass} options={withCurrent(classes.length ? classes : DEFECT_CLASS_FALLBACK, form.defectClass)} onChange={(v) => setField('defectClass', v)} />
       </div>
 
-      <ChoiceGroup label="5 Process name" name="processName" options={PROCESS_OPTIONS} value={form.processName} onChange={(v) => setField('processName', v)} />
+      <ChoiceGroup label="5 Process name" name="processName" error={errors.processName} options={PROCESS_OPTIONS} value={form.processName} onChange={(v) => setField('processName', v)} />
 
       <div className={styles.fieldGrid}>
         <label className={styles.checkRow}>
@@ -50,7 +52,7 @@ export default function ComplaintDetailsSection({ form, setField, setApprove8d, 
 <DateField label="Sample Receipt Date" value={form.samplReciptDate} onChange={(e) => setField('samplReciptDate', e.target.value)} />
       </div>
 
-      <ChoiceGroup label="7 Customer risk assesment" name="custRisk" options={CUSTOMER_RISK_OPTIONS} value={form.custRisk} onChange={(v) => setField('custRisk', v)} />
+      <ChoiceGroup label="7 Customer risk assesment" name="custRisk" error={errors.custRisk} options={CUSTOMER_RISK_OPTIONS} value={form.custRisk} onChange={(v) => setField('custRisk', v)} />
       <ChoiceGroup label="Do you want to start for the 8D" name="approve8d" options={EIGHT_D_OPTIONS} value={form.approve8d} onChange={setApprove8d} />
     </div>
   );

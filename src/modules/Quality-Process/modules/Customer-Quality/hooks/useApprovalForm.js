@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getComplaintDetail } from '../../../services/customer/complaintApi';
 import { getDefectCategories, getDefectClasses, getDefectTypes, saveApproval } from '../../../services/customer/approvalApi';
 import { EMPTY_NO_8D_JSON, NO_8D_CATEGORIES } from '../constants/approvalConstants';
+import { validateApproval } from '../utils/approvalValidation';
 import { toLegacyDate } from '../utils/dateUtils';
 
 const str = (value) => (value === null || value === undefined ? '' : String(value));
@@ -33,20 +34,13 @@ const todayDDMMYYYY = () => {
   return toLegacyDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
 };
 
-const REQUIRED = [
-  ['compType', 'Please Select Complaint Type'], ['compDue', 'Please Select Complaint due to'],
-  ['compNatu', 'Please Select Nature of complaint'], ['bussiCenter', 'Please Select Business Center'],
-  ['defectCategory', 'Please Select Defect Category'], ['defectType', 'Please Select Defect Type'],
-  ['defectClass', 'Please Select Defect Class'], ['processName', 'Please Select Process Name'],
-  ['custRisk', 'Please Select Customer risk assesment'],
-];
-
 /** State + load/save of the approval page (legacy appr_noti.html + noti_for_appr + fill_data_appr). */
 export default function useApprovalForm({ ncpNo, userId, toast }) {
   const [detail, setDetail] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState({}); // { fieldName: message }, shown next to each field
   const [categories, setCategories] = useState([]);
   const [types, setTypes] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -92,6 +86,12 @@ export default function useApprovalForm({ ncpNo, userId, toast }) {
   }, [form.defectCategory, form.defectType]);
 
   const setField = useCallback((name, value) => {
+    setErrors((current) => {
+      if (!(name in current)) return current;
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
     setForm((current) => {
       const next = { ...current, [name]: value };
       if (name === 'defectCategory') Object.assign(next, { defectType: '', defectClass: '' });
@@ -115,10 +115,19 @@ export default function useApprovalForm({ ncpNo, userId, toast }) {
     setField('approve8d', value);
   };
 
+  /** Returns the name of the first invalid field when validation fails (so the page can show it), otherwise nothing. */
   const save = async () => {
-    const missing = REQUIRED.find(([name]) => !form[name]);
-    if (missing) return toast.warning(missing[1]);
-    if (form.approve8d === '0') return toast.warning('The "No 8D" reasons table is not migrated yet (next step).');
+    const found = validateApproval(form);
+    setErrors(found);
+    const [firstInvalidField] = Object.keys(found);
+    if (firstInvalidField) {
+      toast.warning('Please correct the highlighted fields.');
+      return firstInvalidField;
+    }
+    if (form.approve8d === '0') {
+      toast.warning('The "No 8D" reasons table is not migrated yet (next step).');
+      return null;
+    }
 
     setSaving(true);
     try {
@@ -141,7 +150,8 @@ export default function useApprovalForm({ ncpNo, userId, toast }) {
     } finally {
       setSaving(false);
     }
+    return null;
   };
 
-  return { detail, form, status, saving, categories, types, classes, setField, setApprove8d, save, reload: load };
+  return { detail, form, status, saving, errors, categories, types, classes, setField, setApprove8d, save, reload: load };
 }
