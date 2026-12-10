@@ -17,12 +17,28 @@ const parseJsonObject = (text) => {
   }
 };
 
-/** Splits the stored column into the description html and the six breakdown answers. Never throws. */
+const IMAGE_TAG = /<img\b[^>]*?\bsrc="([^"]+)"[^>]*>/gi;
+const EMPTY_PARAGRAPH = /<p>\s*<\/p>/gi;
+
+/** Pulls the <img> tags out of the description: returns the text without them and the image sources. */
+const splitImages = (html) => {
+  const images = [...html.matchAll(IMAGE_TAG)].map((match) => match[1]);
+  return { text: html.replace(IMAGE_TAG, '').replace(EMPTY_PARAGRAPH, ''), images };
+};
+
+/** Puts the images back at the end of the description, the way the legacy reports read them. */
+export const mergeImages = (html, images) => {
+  const text = html === EMPTY_EDITOR_HTML ? '' : html;
+  return `${text}${images.map((src) => `<p><img src="${src}"></p>`).join('')}`;
+};
+
+/** Splits the stored column into description text, images and the six breakdown answers. Never throws. */
 export const parseProblemDefinition = (stored) => {
   const [description = '', json = ''] = String(stored ?? '').split(PROBLEM_DEFINITION_SEPARATOR);
   const saved = parseJsonObject(json.replace(/^undefined/, '')); // old records can start with the text "undefined"
   const breakdown = Object.fromEntries(PROBLEM_BREAKDOWN_FIELDS.map(({ name }) => [name, String(saved[name] ?? '')]));
-  return { descriptionHtml: description === 'undefined' ? '' : description, breakdown };
+  const { text, images } = splitImages(description === 'undefined' ? '' : description);
+  return { descriptionHtml: text, images, breakdown };
 };
 
 /** Returns a message for the first empty breakdown answer, or '' when all are filled. */

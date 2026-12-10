@@ -2,10 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { Button, Panel, RichTextEditor, TextField, useToast } from '../../../../components/ui';
 import { DESCRIPTION_IMAGE_RULES, PROBLEM_BREAKDOWN_FIELDS } from '../../constants/eightDConstants';
 import useProblemDefinition from '../../hooks/useProblemDefinition';
-import { parseProblemDefinition, validateBreakdown } from '../../utils/problemDefinition';
+import { mergeImages, parseProblemDefinition, validateBreakdown } from '../../utils/problemDefinition';
 import styles from './ProblemDefinitionTab.module.css';
 
-const IMAGE_HINT = 'Use the image button in the toolbar to add a picture (PNG, JPG, GIF or WEBP, up to 1 MB each).';
+const IMAGE_HINT = 'Use the image button in the toolbar to attach a picture (PNG, JPG, GIF or WEBP, up to 1 MB each). Click a picture to open it.';
 
 const renderLabel = ({ label, hint }) => (
   <>
@@ -17,6 +17,7 @@ const renderLabel = ({ label, hint }) => (
 function ProblemDefinitionForm({ record, canEdit, isSaving, onSave }) {
   const saved = useMemo(() => parseProblemDefinition(record.s_problem_defination), [record]);
   const [descriptionHtml, setDescriptionHtml] = useState(saved.descriptionHtml);
+  const [images, setImages] = useState(saved.images);
   const [breakdown, setBreakdown] = useState(saved.breakdown);
   const [validationError, setValidationError] = useState('');
 
@@ -29,13 +30,21 @@ function ProblemDefinitionForm({ record, canEdit, isSaving, onSave }) {
     event.preventDefault();
     const error = validateBreakdown(breakdown);
     setValidationError(error);
-    if (!error) onSave({ descriptionHtml, breakdown });
+    if (!error) onSave({ descriptionHtml: mergeImages(descriptionHtml, images), breakdown });
   };
 
   return (
     <form className={styles.stack} onSubmit={handleSubmit} noValidate>
       <div>
-        <RichTextEditor value={descriptionHtml} onChange={setDescriptionHtml} imageRules={DESCRIPTION_IMAGE_RULES} readOnly={!canEdit} placeholder="Description" />
+        <RichTextEditor
+          value={descriptionHtml}
+          onChange={setDescriptionHtml}          images={images}
+          onAddImages={(added) => setImages((current) => [...current, ...added])}
+          onRemoveImage={(index) => setImages((current) => current.filter((_, position) => position !== index))}
+          imageRules={DESCRIPTION_IMAGE_RULES}
+          readOnly={!canEdit}
+          placeholder="Description"
+        />
         <p className={styles.hint}>{IMAGE_HINT}</p>
       </div>
 

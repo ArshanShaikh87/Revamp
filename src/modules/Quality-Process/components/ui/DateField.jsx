@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { buildYearList, clampMonthKey, fromMonthKey, isoToMonthKey, toMonthKey } from './calendarMath';
 import styles from './FormField.module.css';
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const CAL_WIDTH = 260;
 const CAL_HEIGHT = 300; // approx., used to decide whether the popup opens above or below
+const YEARS_BACK = 40; // year dropdown range when there is no min date
+const YEARS_AHEAD = 5; // year dropdown range when future dates are allowed and there is no max date
 
 const pad = (n) => String(n).padStart(2, '0');
 const toIso = (year, month, day) => `${year}-${pad(month + 1)}-${pad(day)}`; // month is 0-based
@@ -15,6 +18,8 @@ const toDisplay = (iso) => (iso ? `${iso.slice(8, 10)}-${iso.slice(5, 7)}-${iso.
  * Custom themed date field. Value in/out stays 'YYYY-MM-DD' (like a native date input),
  * but it always displays as dd-mm-yyyy with a brand calendar popup instead of the browser default.
  * The popup is portaled to <body> so a Panel's overflow:hidden never clips it.
+  * The calendar header has month and year dropdowns, so any month can be reached without clicking back.
++ * Future dates are blocked unless allowFuture is set (max can still make the limit earlier than today).
  * onChange receives { target: { name, value, type } } so existing form handlers keep working.
  */
 export default function DateField({
@@ -24,6 +29,7 @@ export default function DateField({
   onChange,
   min,
   max,
+  allowFuture = false,
   disabled = false,
   required = false,
   error = '',
@@ -38,10 +44,20 @@ export default function DateField({
   const calRef = useRef(null);
 
   const selected = value || '';
+  const now = new Date();
+  const todayIso = toIso(now.getFullYear(), now.getMonth(), now.getDate());
+  const maxIso = allowFuture ? max : (max && max < todayIso ? max : todayIso);
+  const minKey = isoToMonthKey(min, -Infinity);
+  const maxKey = isoToMonthKey(maxIso, Infinity);
+  const isMonthBlocked = (month) => toMonthKey(view.year, month) < minKey || toMonthKey(view.year, month) > maxKey;
 
   useEffect(() => {
     if (!open) return undefined;
     const close = () => setOpen(false);
+    // scrolling inside the calendar (e.g. the year list) must not close it
+    const closeOnPageScroll = (e) => {
+      if (!(e.target instanceof Node && calRef.current?.contains(e.target))) close();
+    };
     const onDoc = (e) => {
       if (inputRef.current?.contains(e.target) || calRef.current?.contains(e.target)) return;
       setOpen(false);
@@ -49,12 +65,12 @@ export default function DateField({
     const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', onDoc);
     document.addEventListener('keydown', onKey);
-    window.addEventListener('scroll', close, true);
+    window.addEventListener('scroll', closeOnPageScroll, true);
     window.addEventListener('resize', close);
     return () => {
       document.removeEventListener('mousedown', onDoc);
       document.removeEventListener('keydown', onKey);
-      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('scroll', closeOnPageScroll, true);
       window.removeEventListener('resize', close);
     };
   }, [open]);
@@ -74,10 +90,11 @@ export default function DateField({
     setOpen(true);
   };
 
-  const shiftMonth = (delta) => setView((v) => {
-    const m = v.month + delta;
-    return { year: v.year + Math.floor(m / 12), month: ((m % 12) + 12) % 12 };
-  });
+  const goToMonthKey = (key) => setView(fromMonthKey(clampMonthKey(key, minKey, maxKey)));
+  const viewKey = toMonthKey(view.year, view.month);
+  const shiftMonth = (delta) => goToMonthKey(viewKey + delta);
+  const changeMonth = (event) => goToMonthKey(toMonthKey(view.year, Number(event.target.value)));
+  const changeYear = (event) => goToMonthKey(toMonthKey(Number(event.target.value), view.month));
 
   const selectDay = (day) => {
     onChange({ target: { name, value: toIso(view.year, view.month, day), type: 'date', checked: false } });
@@ -89,9 +106,7 @@ export default function DateField({
   const firstDow = new Date(view.year, view.month, 1).getDay();
   const daysInMonth = new Date(view.year, view.month + 1, 0).getDate();
   const cells = [...Array(firstDow).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
-  const now = new Date();
-  const todayIso = toIso(now.getFullYear(), now.getMonth(), now.getDate());
-
+  const years = buildYearList(min ? Number(min.slice(0, 4)) : now.getFullYear() - YEARS_BACK, maxIso ? Number(maxIso.slice(0, 4)) : now.getFullYear() + YEARS_AHEAD, view.year);
   return (
     <div className={[styles.field, className].filter(Boolean).join(' ')}>
       {label && (
@@ -133,16 +148,23 @@ export default function DateField({
       {open && createPortal(
         <div ref={calRef} className={styles.cal} role="dialog" aria-label="Choose date" style={{ top: coords.top, left: coords.left }}>
           <div className={styles.calHead}>
-            <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous month">&#8249;</button>
-            <span>{MONTHS[view.month]} {view.year}</span>
-            <button type="button" onClick={() => shiftMonth(1)} aria-label="Next month">&#8250;</button>
+                        <button type="button" onClick={() => shiftMonth(-1)} disabled={viewKey - 1 < minKey} aria-label="Previous month">&#8249;</button>
+            <div className={styles.calSelects}>
+              <select value={view.month} onChange={changeMonth} aria-label="Month">
+                {MONTHS.map((name, index) => <option key={name} value={index} disabled={isMonthBlocked(index)}>{name}</option>)}
+              </select>
+              <select value={view.year} onChange={changeYear} aria-label="Year">
+                {years.map((year) => <option key={year} value={year}>{year}</option>)}
+              </select>
+            </div>
+            <button type="button" onClick={() => shiftMonth(1)} disabled={viewKey + 1 > maxKey} aria-label="Next month">&#8250;</button>
           </div>
           <div className={styles.calGrid}>
             {WEEKDAYS.map((w) => <span key={w} className={styles.calWeekday}>{w}</span>)}
             {cells.map((day, i) => {
               if (day === null) return <span key={`blank-${i}`} />;
               const iso = toIso(view.year, view.month, day);
-              const isDisabled = (min && iso < min) || (max && iso > max);
+              const isDisabled = (min && iso < min) || (maxIso && iso > maxIso);
               const isSelected = iso === selected;
               const dayClass = [styles.calDay, isSelected && styles.calDaySelected, !isSelected && iso === todayIso && styles.calDayToday].filter(Boolean).join(' ');
               return (

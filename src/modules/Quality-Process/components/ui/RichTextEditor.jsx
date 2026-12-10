@@ -1,6 +1,7 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
+import ImageThumbnails from './ImageThumbnails';
 import { checkImageFile, readAsDataUrl } from './richTextImage';
 import styles from './RichTextEditor.module.css';
 
@@ -22,21 +23,29 @@ const TOOLBAR = [
   ['image'],
 ];
 
+/** Text formats the editor keeps; "image" is left out on purpose, images are attachments shown above the editor. */
+const FORMATS = ['bold', 'italic', 'underline', 'strike', 'blockquote', 'code-block', 'header', 'list', 'script', 'indent', 'direction', 'size', 'color', 'background', 'font', 'align'];
+
 /**
- * Rich text editor (Quill) whose image button, drag-and-drop and paste accept only the files allowed by imageRules.
+ * Rich text editor (Quill). The image button, drag-and-drop and paste accept only the files allowed by imageRules
+ * and do not put the image in the text: it becomes a small thumbnail above the editor (images, onAddImages, onRemoveImage).
  * imageRules: { acceptedTypes: ['image/png', ...], maxBytes } - pass a constant (a new object recreates the editor).
- * The value is HTML, images are stored inside it.
+ * images: data URLs. onAddImages(dataUrls) / onRemoveImage(index) let the parent keep that list.
  */
-export default function RichTextEditor({ value, onChange, imageRules, readOnly = false, placeholder }) {
-  const quillRef = useRef(null);
+export default function RichTextEditor({ value, onChange, images = [], onAddImages, onRemoveImage, imageRules, readOnly = false, placeholder }) {
   const [imageError, setImageError] = useState('');
+  const latest = useRef({ onAddImages, readOnly });
+
+  useEffect(() => {
+    latest.current = { onAddImages, readOnly };
+  });
 
   // Quill reads its modules only when it is created, so they are built once per imageRules.
   const modules = useMemo(() => {
-    const insertImages = async (files) => {
-      const quill = quillRef.current?.getEditor();
-      if (!quill) return;
+    const addFiles = async (files) => {
+      if (latest.current.readOnly) return;
       setImageError('');
+      const dataUrls = [];
       for (const file of files) {
         const problem = checkImageFile(file, imageRules);
         if (problem) {
@@ -44,14 +53,12 @@ export default function RichTextEditor({ value, onChange, imageRules, readOnly =
           continue;
         }
         try {
-          const dataUrl = await readAsDataUrl(file);
-          const index = quill.getSelection(true)?.index ?? quill.getLength();
-          quill.insertEmbed(index, 'image', dataUrl, 'user');
-          quill.setSelection(index + 1);
+          dataUrls.push(await readAsDataUrl(file));
         } catch {
           setImageError(`Could not read "${file.name}". Please try again.`);
         }
       }
+      if (dataUrls.length > 0) latest.current.onAddImages(dataUrls);
     };
 
     const pickImage = () => {
@@ -59,19 +66,20 @@ export default function RichTextEditor({ value, onChange, imageRules, readOnly =
       input.type = 'file';
       input.accept = imageRules.acceptedTypes.join(',');
       input.multiple = true;
-      input.onchange = () => insertImages([...input.files]);
+      input.onchange = () => addFiles([...input.files]);
       input.click();
     };
 
     return {
       toolbar: { container: TOOLBAR, handlers: { image: pickImage } },
-      uploader: { mimetypes: imageRules.acceptedTypes, handler: (range, files) => insertImages([...files]) }, // drop / paste: other file types are ignored
+      uploader: { mimetypes: imageRules.acceptedTypes, handler: (range, files) => addFiles([...files]) }, // drop / paste: other file types are ignored
     };
   }, [imageRules]);
 
   return (
     <div className={styles.editor}>
-      <ReactQuill ref={quillRef} theme="snow" value={value} onChange={onChange} modules={modules} readOnly={readOnly} placeholder={placeholder} />
+      <ImageThumbnails images={images} onRemove={onRemoveImage} readOnly={readOnly} />
+      <ReactQuill theme="snow" value={value} onChange={onChange} modules={modules} formats={FORMATS} readOnly={readOnly} placeholder={placeholder} />
       {imageError && <p className={styles.error} role="alert">{imageError}</p>}
     </div>
   );
