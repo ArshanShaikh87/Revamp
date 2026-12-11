@@ -1,0 +1,21 @@
+.hint { margin: 0 0 0.75rem; font-size: 0.85rem; color: var(--text-secondary); }
+.scroll { overflow-x: auto; }
+
+.table { width: 100%; min-width: 680px; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border-glass); border-radius: 10px; }
+.table th { padding: 0.6rem 0.75rem; text-align: left; font-size: 0.8rem; font-weight: 600; color: var(--bg-secondary); background: var(--primary); }
+.table th:first-child { border-top-left-radius: 9px; }
+.table th:last-child { border-top-right-radius: 9px; }
+.table td { padding: 0.5rem 0.75rem; vertical-align: top; border-top: 1px solid var(--border-glass); font-size: 0.85rem; color: var(--text-primary); }
+.table tbody tr:first-child td { border-top: none; }
+
+.colNumber { width: 4rem; }
+.colPick { width: 5rem; }
+.number { color: var(--text-secondary); }
+
+.pick { width: 16px; height: 16px; margin: 0.5rem 0 0; cursor: pointer; }
+.pick:disabled { cursor: not-allowed; }
+.locked { display: flex; align-items: center; gap: 0.5rem; padding-top: 0.45rem; }
+.lockedMark { color: var(--primary); }
+.removeBtn { display: flex; padding: 1px; border: none; border-radius: 4px; background: transparent; color: var(--text-primary); cursor: pointer; }
+.removeBtn:hover { background: var(--primary-light); color: var(--danger); }
+.removeBtn:focus-visible { outline: 2px solid var(--primary); }

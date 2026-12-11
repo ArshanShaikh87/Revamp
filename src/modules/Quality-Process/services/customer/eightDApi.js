@@ -124,6 +124,34 @@ export const getFishboneData = async (ncpNo, signal) => {
 /** D4: saves the fishbone grid. saveRootCause answers { msg: 'success' } when it worked (legacy saveRootCause). */
 export const saveFishbone = async (payload) => {
   const response = await api.postJson(`${QL_PRO}/saveRootCause`, payload);
-  if (response?.msg !== 'success') throw new Error('Request was not successful');
+  if (response?.msg !== 'success') {
+    // The backend explains a refused change in `message` (e.g. a cause that is already used by the why-why analysis).
+    throw Object.assign(new Error('Request was not successful'), { userMessage: response?.message });
+  }
   return response;
 };
+
+/** D4: the "Validation of Cause" texts of the extra causes, as rows of { s_filed, s_value } (legacy get_validation_remark). */
+export const getValidationRemarks = async (ncpNo, signal) => asList(await api.postForm(`${QL_PRO}/get_validation_remark`, { ncp: ncpNo }, { signal }));
+
+/** D4 cause library: the root-cause (RC) rows of a notification plus its defect type (legacy get_5_last_cause_libarary). */
+export const getCauseLibrary = async (ncpNo, signal) => {
+  const rows = asList(await api.postForm(`${QL_PRO}/get_5_last_cause_libarary`, { s_ncp_no: ncpNo }, { signal }));
+  return {
+    defectType: rows.find((row) => row.s_defect_typ)?.s_defect_typ ?? '',
+    causes: rows.filter((row) => row.s_type === ROOT_CAUSE_TYPE),
+  };
+};
+
+/** The legacy cause-library endpoints answer { success, message }; anything but success: true means the change was not saved. */
+const assertLibrarySuccess = (response) => {
+  if (response?.success !== true) throw Object.assign(new Error('Request was not successful'), { userMessage: response?.message });
+  return response;
+};
+
+/** D4 cause library: saves the validation text and status of one cause (legacy update_cause_validation). */
+export const saveCauseValidation = async (payload) => assertLibrarySuccess(await api.postJson(`${QL_PRO}/update_cause_validation`, payload));
+
+/** D4 cause library: whether the library is printed in the report (legacy update_cause_lib_show_report). */
+export const setCauseLibraryInReport = async (ncpNo, isShown) =>
+  assertLibrarySuccess(await api.postJson(`${QL_PRO}/update_cause_lib_show_report`, { ncp_ref: ncpNo, n_show_in_report: isShown ? 1 : 0 }));

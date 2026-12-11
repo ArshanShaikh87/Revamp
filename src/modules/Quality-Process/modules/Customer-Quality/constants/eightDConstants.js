@@ -77,11 +77,22 @@ export const CONTAINMENT_ACTIONS = Object.freeze([
  * category (head1..head6 and the "+:+" part of each cause), so it must not change.
  */
 export const FISHBONE_CATEGORIES = Object.freeze([
-  { key: 'material', label: 'MATERIAL' },
-  { key: 'machine', label: 'MACHINE' },
-  { key: 'man', label: 'MAN' },
-  { key: 'method', label: 'METHOD' },
-  { key: 'measurement', label: 'MEASUREMENT' },
-  { key: 'motherNature', label: 'MOTHER NATURE' },
+  { key: 'material', label: 'MATERIAL', suffix: 'mat' },
+  { key: 'machine', label: 'MACHINE', suffix: 'mac' },
+  { key: 'man', label: 'MAN', suffix: 'man' },
+  { key: 'method', label: 'METHOD', suffix: 'meth' },
+  { key: 'measurement', label: 'MEASUREMENT', suffix: 'meas' },
+  { key: 'motherNature', label: 'MOTHER NATURE', suffix: 'mnat' },
 ]);
 export const CAUSES_PER_CATEGORY = 3;
+
+/** "Add more causes" window: extra causes per category and the longest "Validation of Cause" text the backend column holds. */
+export const EXTRA_CAUSES_PER_CATEGORY = 10;
+export const CAUSE_REMARK_MAX_LENGTH = 500;
+
+/** Status of a cause in the cause library. `value` is what the backend stores (s_root_cause_type), so it must not change. */
+export const CAUSE_CLASSIFICATIONS = Object.freeze([
+  { value: 'PRIMARY', label: 'Primary Root Cause' },
+  { value: 'SECONDARY', label: 'Secondary Root Cause' },
+  { value: 'NOT_ROOT_CAUSE', label: 'Not a Root Cause' },
+]);

@@ -1,17 +1,22 @@
-import React, { useState } from 'react';
-import { CheckCircle2, Lock, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { CheckCircle2, Lock, Plus, X } from 'lucide-react';
 import { Button, ConfirmDialog, Panel, useToast } from '../../../../components/ui';
 import { CAUSES_PER_CATEGORY, FISHBONE_CATEGORIES } from '../../constants/eightDConstants';
 import useFishbone from '../../hooks/useFishbone';
+import { countCauses, hasInitialCauses, toExtraCauses } from '../../utils/extraCauses';
+import { isSameUser } from '../../utils/containment';
 import { EMPTY_CAUSE, hasAnyCause, isWhyWhyStarted } from '../../utils/fishbone';
 import { BLOCK_HEIGHT, CELL_WIDTH_PERCENT, DIAGRAM_HEIGHT, GRID_COLUMNS, LAYOUT } from '../../utils/fishboneLayout';
+import CauseLibraryModal from './CauseLibraryModal';
+import ExtraCausesModal from './ExtraCausesModal';
 import FishboneBones from './FishboneBones';
 import shared from './eightD.module.css';
 import styles from './FishboneTab.module.css';
 
 const NEED_ONE_CAUSE = 'Please add at least one problem text in any section (Material, Machine, Man, etc.) before saving.';
+/** The backend keeps the "include the cause library in the report" flag as 1 / '1' / true on the fishbone row. */
+const isShownInReport = (record) => [1, '1', true].includes(record?.n_show_in_report);
 const REMOVE_FAILED = 'Could not remove this cause. A cause whose why-why analysis has started cannot be removed.';
-
 /** One box of the diagram. The tick (or, once saved, the check mark + remove button) sits in the corner of the box like in the legacy drawing. */
 function CauseRow({ number, cause, isLocked, whyWhyStarted, canEdit, onChange, onRemove }) {
   return (
@@ -49,10 +54,24 @@ function CauseRow({ number, cause, isLocked, whyWhyStarted, canEdit, onChange, o
   );
 }
 
-function FishboneForm({ saved, rootCauses, canEdit, isSaving, onSave }) {
+function FishboneForm({ ncpNo, userId, saved, record, remarks, rootCauses, canEdit, canEditExtra, isSaving, onSave, onSaveExtra, onReload }) {
+  const toast = useToast();
   const [draft, setDraft] = useState(saved);
   const [error, setError] = useState('');
   const [removeIndex, setRemoveIndex] = useState(null);
+  const [extraIndex, setExtraIndex] = useState(null); // category whose "add more causes" window is open
+  const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+
+  // Extra causes as saved, per category; the diagram shows how many each category already has.
+  const extraByCategory = useMemo(() => FISHBONE_CATEGORIES.map(({ suffix }) => toExtraCauses(record, remarks, suffix)), [record, remarks]);
+
+  const openExtra = (categoryIndex) => {
+    if (!hasInitialCauses(saved.causes, categoryIndex)) {
+      toast.error(`Please first fill up and save the initial causes of ${FISHBONE_CATEGORIES[categoryIndex].label}.`);
+      return;
+    }
+    setExtraIndex(categoryIndex);
+  };
 
   const setEffect = (effect) => setDraft((current) => ({ ...current, effect }));
   const setCause = (index, patch) => {
@@ -97,7 +116,13 @@ function FishboneForm({ saved, rootCauses, canEdit, isSaving, onSave }) {
                 style={{ gridColumn: (categoryIndex % 3) + 1, gridRow: isTop ? 1 : 3 }}
                 aria-label={category.label}
               >
-                <h4 className={styles.categoryTitle}>{category.label}</h4>
+                <h4 className={styles.categoryTitle}>
+                  {category.label}
+                  <button type="button" className={styles.moreBtn} aria-label={`Add more causes to ${category.label}`} title="Add more causes" onClick={() => openExtra(categoryIndex)}>
+                    <Plus size={14} aria-hidden="true" />
+                    {countCauses(extraByCategory[categoryIndex]) > 0 && <span className={styles.moreCount}>{countCauses(extraByCategory[categoryIndex])}</span>}
+                  </button>
+                </h4>
                 <ul className={styles.list}>
                   {Array.from({ length: CAUSES_PER_CATEGORY }, (_, position) => {
                     const index = categoryIndex * CAUSES_PER_CATEGORY + position;
@@ -133,11 +158,10 @@ function FishboneForm({ saved, rootCauses, canEdit, isSaving, onSave }) {
       </div>
 
       {error && <p className={shared.error} role="alert">{error}</p>}
-      {canEdit && (
-        <div className={shared.actions}>
-          <Button variant="success" onClick={handleSave} loading={isSaving}>Save</Button>
-        </div>
-      )}
+      <div className={shared.actions}>
+        {canEdit && <Button variant="success" onClick={handleSave} loading={isSaving}>Save</Button>}
+        <Button variant="outline" onClick={() => setIsLibraryOpen(true)}>Cause Library</Button>
+      </div>
 
       <ConfirmDialog
         isOpen={removeIndex !== null}
@@ -148,20 +172,61 @@ function FishboneForm({ saved, rootCauses, canEdit, isSaving, onSave }) {
         onConfirm={confirmRemove}
         onCancel={() => setRemoveIndex(null)}
       />
+
+      {extraIndex !== null && (
+        <ExtraCausesModal
+          key={FISHBONE_CATEGORIES[extraIndex].key}
+          category={FISHBONE_CATEGORIES[extraIndex]}
+          savedCauses={extraByCategory[extraIndex]}
+          canEdit={canEditExtra}
+          isSaving={isSaving}
+          isWhyWhyStarted={(text) => isWhyWhyStarted(rootCauses, text, FISHBONE_CATEGORIES[extraIndex].label)}
+          onSave={(causes, failMessage) => onSaveExtra(FISHBONE_CATEGORIES[extraIndex].suffix, causes, failMessage)}
+          onClose={() => setExtraIndex(null)}
+        />
+      )}
+      {isLibraryOpen && (
+        <CauseLibraryModal
+          ncpNo={ncpNo}
+          userId={userId}
+          isShownInReport={isShownInReport(record)}
+          extraByCategory={extraByCategory}
+          canEdit={canEditExtra}
+          onChanged={onReload}
+          onClose={() => setIsLibraryOpen(false)}
+        />
+      )}
     </>
   );
 }
 
-/** D4 Cause Identification / Fish Bone (legacy #9). Step 1: the six categories x three causes; extra causes and the cause library follow. */
-export default function FishboneTab({ ncpNo, canEdit }) {
+/** D4 Cause Identification / Fish Bone (legacy #9). The six categories x three causes, and the extra causes of each category; the cause library follows. */
+export default function FishboneTab({ ncpNo, userId, canEdit }) {
   const toast = useToast();
-  const { saved, rootCauses, error, isSaving, save } = useFishbone({ ncpNo, toast });
+  const { saved, record, remarks, createdBy, rootCauses, error, isSaving, save, saveExtra, reload } = useFishbone({ ncpNo, toast });
+  // Like the legacy page, only the user who created the notification can change the extra causes.
+  const canEditExtra = canEdit && (!createdBy || isSameUser(createdBy, userId));
 
   return (
     <Panel title="NEW ROOT CAUSE">
       <p className={shared.hint}>Analyse and identify all causes that explain why the problem occurred.</p>
       {!saved && <p className={error ? shared.error : shared.hint} role={error ? 'alert' : undefined}>{error || 'Loading...'}</p>}
-      {saved && <FishboneForm saved={saved} rootCauses={rootCauses} canEdit={canEdit} isSaving={isSaving} onSave={save} />}
+      {saved && (
+        <FishboneForm
+          ncpNo={ncpNo}
+          userId={userId}
+          saved={saved}
+          record={record}
+          remarks={remarks}
+          rootCauses={rootCauses}
+          canEdit={canEdit}
+          canEditExtra={canEditExtra}
+          isSaving={isSaving}
+          onSave={save}
+          onSaveExtra={saveExtra}
+          onReload={reload}
+        />
+      )}
     </Panel>
   );
 }

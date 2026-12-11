@@ -8,7 +8,7 @@ const causeColumn = (index) => 2 + 4 * Math.floor(index / CAUSES_PER_CATEGORY) +
 export const EMPTY_CAUSE = Object.freeze({ text: '', picked: false });
 
 /** A stored cause is "text;1" (picked as most affected) or "text;0". The flag is read after the LAST ";" so texts containing ";" survive. */
-const parseCause = (value) => {
+export const parseCause= (value) => {
   const stored = value ? String(value) : '';
   const cut = stored.lastIndexOf(';');
   return cut === -1 ? { text: stored, picked: false } : { text: stored.slice(0, cut), picked: stored.slice(cut + 1).trim() === '1' };

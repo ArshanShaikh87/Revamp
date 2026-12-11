@@ -16,7 +16,7 @@
 .arrowHead { fill: none; stroke: var(--text-secondary); stroke-width: 1.5; }
 
 .category { position: relative; display: flex; flex-direction: column; min-width: 0; }
-.categoryTitle { height: var(--title-height); width: var(--cell-width); margin: 0; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; color: var(--primary); }
+.categoryTitle { height: var(--title-height); width: var(--cell-width); margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; color: var(--primary); }
 .bottom .categoryTitle { order: 1; }
 .list { display: flex; flex-direction: column; gap: var(--row-gap); width: var(--cell-width); margin: 0; padding: 0; list-style: none; }
 
@@ -37,3 +37,7 @@
 .head { grid-column: 4; grid-row: 1 / span 3; align-self: center; display: flex; flex-direction: column; gap: 0.25rem; height: 110px; margin-left: 1%; }
 .headTitle { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; color: var(--primary); }
 .head .input { flex: 1; min-height: 0; padding-right: 0.5rem; }
+.moreBtn { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px; border: 1px solid var(--primary); border-radius: 4px; background: var(--bg-secondary); color: var(--primary); cursor: pointer; }
+.moreBtn:hover { background: var(--primary-light); }
+.moreBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.moreCount { font-size: 0.7rem; font-weight: 700; }

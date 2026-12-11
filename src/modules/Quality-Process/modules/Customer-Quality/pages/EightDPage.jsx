@@ -35,7 +35,7 @@ export default function EightDPage() {
     const contentByKey = {
       d1: <TeamTab ncpNo={ncpNo} userId={userId} />,
       d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={setNextBlock} />,
-      d4: <FishboneTab ncpNo={ncpNo} canEdit={canEdit} />,
+      d4: <FishboneTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} />,
       d2: <ProblemDefinitionTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onSaved={() => setActiveKey('d3')} />,
     };
     return EIGHT_D_TABS.map((tab) => ({ ...tab, content: contentByKey[tab.key] ?? <ComingSoonTab title={tab.label} /> }));
