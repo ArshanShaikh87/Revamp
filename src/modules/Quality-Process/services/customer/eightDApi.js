@@ -106,3 +106,24 @@ export const sendAssignedMail = ({ ncpNo, assignedUsers, sentBy, complaintStatus
     cust_nm: customerName,
     ncp: ncpNo,
   });
+
+  
+/** Types stored in the detail table: the D4 fishbone row and the root-cause (RC) rows built from it. */
+const FISHBONE_TYPE = 'RCN';
+const ROOT_CAUSE_TYPE = 'RC';
+
+/** D4: the saved fishbone row (null when nothing was saved yet) and the root-cause rows (legacy getDetailTable). */
+export const getFishboneData = async (ncpNo, signal) => {
+  const rows = asList(await api.postJson(`${QL_PRO}/getDetailTable`, { id: ncpNo }, { signal }));
+  return {
+    record: rows.filter((row) => row.s_type === FISHBONE_TYPE).at(-1) ?? null, // like the legacy page, the last row wins
+    rootCauses: rows.filter((row) => row.s_type === ROOT_CAUSE_TYPE),
+  };
+};
+
+/** D4: saves the fishbone grid. saveRootCause answers { msg: 'success' } when it worked (legacy saveRootCause). */
+export const saveFishbone = async (payload) => {
+  const response = await api.postJson(`${QL_PRO}/saveRootCause`, payload);
+  if (response?.msg !== 'success') throw new Error('Request was not successful');
+  return response;
+};

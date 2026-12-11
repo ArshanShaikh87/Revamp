@@ -70,3 +70,18 @@ export const CONTAINMENT_ACTIONS = Object.freeze([
     placeholder: 'Eg. Additional checks installed to inspect 100% tubes visually.',
   },
 ]);
+
+
+/**
+ * D4 fishbone categories, in page order. `label` is also the text the backend stores for the
+ * category (head1..head6 and the "+:+" part of each cause), so it must not change.
+ */
+export const FISHBONE_CATEGORIES = Object.freeze([
+  { key: 'material', label: 'MATERIAL' },
+  { key: 'machine', label: 'MACHINE' },
+  { key: 'man', label: 'MAN' },
+  { key: 'method', label: 'METHOD' },
+  { key: 'measurement', label: 'MEASUREMENT' },
+  { key: 'motherNature', label: 'MOTHER NATURE' },
+]);
+export const CAUSES_PER_CATEGORY = 3;

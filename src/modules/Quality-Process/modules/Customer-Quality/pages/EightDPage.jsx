@@ -13,6 +13,7 @@ import { EIGHT_D_TABS } from '../constants/eightDConstants';
 import pageStyles from '../components/CustomerQualityTabs.module.css';
 import styles from '../components/eightD/eightD.module.css';
 import ContainmentTab from '../components/eightD/ContainmentTab';
+import FishboneTab from '../components/eightD/FishboneTab';
 
 /** 8D form of a notification (legacy /quality_process = sprReport.html). Step 1: page shell + D1 Create Team. */
 export default function EightDPage() {
@@ -34,6 +35,7 @@ export default function EightDPage() {
     const contentByKey = {
       d1: <TeamTab ncpNo={ncpNo} userId={userId} />,
       d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={setNextBlock} />,
+      d4: <FishboneTab ncpNo={ncpNo} canEdit={canEdit} />,
       d2: <ProblemDefinitionTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onSaved={() => setActiveKey('d3')} />,
     };
     return EIGHT_D_TABS.map((tab) => ({ ...tab, content: contentByKey[tab.key] ?? <ComingSoonTab title={tab.label} /> }));
@@ -92,7 +94,7 @@ export default function EightDPage() {
             <div className={styles.pager}>
               <Button variant="secondary" onClick={() => setActiveKey(EIGHT_D_TABS[index - 1].key)} disabled={index === 0}>Previous</Button>
               <Button variant="outline" onClick={goToSearch}>Back to Customer Quality</Button>
-              <Button variant="primary" onClick={() => setActiveKey(EIGHT_D_TABS[index + 1].key)} disabled={index === EIGHT_D_TABS.length - 1}>Next</Button>
+              <Button variant="primary" onClick={goNext} disabled={index === EIGHT_D_TABS.length - 1}>Next</Button>
             </div>
           </div>
         </div>
