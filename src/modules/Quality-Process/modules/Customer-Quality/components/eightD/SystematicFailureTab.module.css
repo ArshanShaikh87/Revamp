@@ -1,0 +1,14 @@
+.tagline { margin: 0 0 1rem; font-size: 0.85rem; color: #d9822b; }
+
+.whyPanel { margin-top: 0.5rem; border: 1px solid var(--border-glass); border-radius: 10px; overflow: hidden; }
+.whyHeading { margin: 0; padding: 0.65rem 1rem; font-size: 0.95rem; font-weight: 700; color: var(--bg-secondary); background: var(--primary); }
+.whyHeading small { font-weight: 400; opacity: 0.9; }
+.whyBody { padding: 1rem; }
+
+.whyForm { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); gap: 1rem; align-items: start; margin-bottom: 1.25rem; }
+.whyForm > :last-child { grid-column: 1 / -1; }
+.description { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .whyForm { grid-template-columns: minmax(0, 1fr); }
+}

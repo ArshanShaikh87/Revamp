@@ -144,14 +144,41 @@ export const getCauseLibrary = async (ncpNo, signal) => {
 };
 
 /** The legacy cause-library endpoints answer { success, message }; anything but success: true means the change was not saved. */
-const assertLibrarySuccess = (response) => {
+const assertFlagSuccess = (response) => {
   if (response?.success !== true) throw Object.assign(new Error('Request was not successful'), { userMessage: response?.message });
   return response;
 };
 
 /** D4 cause library: saves the validation text and status of one cause (legacy update_cause_validation). */
-export const saveCauseValidation = async (payload) => assertLibrarySuccess(await api.postJson(`${QL_PRO}/update_cause_validation`, payload));
+export const saveCauseValidation = async (payload) => assertFlagSuccess(await api.postJson(`${QL_PRO}/update_cause_validation`, payload));
 
 /** D4 cause library: whether the library is printed in the report (legacy update_cause_lib_show_report). */
 export const setCauseLibraryInReport = async (ncpNo, isShown) =>
-  assertLibrarySuccess(await api.postJson(`${QL_PRO}/update_cause_lib_show_report`, { ncp_ref: ncpNo, n_show_in_report: isShown ? 1 : 0 }));
+  assertFlagSuccess(await api.postJson(`${QL_PRO}/update_cause_lib_show_report`, { ncp_ref: ncpNo, n_show_in_report: isShown ? 1 : 0 }));
+
+/** Legacy types stored for the Systematic Failure Assessment: the two answers, and one row per "why". */
+export const SFA_TYPE = 'SFA';
+export const SFA_WHY_TYPE = 'SFA_WHY';
+
+/** SFA: the saved answers (the last SFA row wins, like the legacy page) and the saved why rows of a notification. */
+export const getSfaData = async (ncpNo, signal) => {
+  const rows = asList(await api.postJson(`${QL_PRO}/getDetailTable`, { id: ncpNo }, { signal }));
+  return {
+    assessment: rows.filter((row) => row.s_type === SFA_TYPE).at(-1) ?? null,
+    whys: rows.filter((row) => row.s_type === SFA_WHY_TYPE),
+  };
+};
+
+/** SFA: saves both answers and the context derived from them (legacy saveSystematicFailureAssessment). */
+export const saveSfaAssessment = async ({ ncpNo, q1, q2, context }) =>
+  assertFlagSuccess(await api.postJson(`${QL_PRO}/saveSystematicFailureAssessment`, { ncp_ref: ncpNo, q1_standard_exists: q1, q2_standard_followed: q2, sfa_context: context }));
+
+/** SFA: adds one why, or updates it when detailId is given (legacy saveSfaWhy). `sequence` is the number of the level ("Why 3" -> 3). */
+export const saveSfaWhy = async ({ ncpNo, detailId, level, sequence, description, context }) =>
+  assertFlagSuccess(await api.postJson(`${QL_PRO}/saveSfaWhy`, { ncp_ref: ncpNo, pk_id: detailId ?? '', why_level: level, why_desc: description, context, seq_no: sequence }));
+
+/** SFA: removes one why (legacy deleteSfaWhy). */
+export const removeSfaWhy = async (detailId) => assertFlagSuccess(await api.postJson(`${QL_PRO}/deleteSfaWhy`, { pk_id: detailId }));
+
+/** SFA: removes every why of a notification (legacy deleteAllSfaWhys). */
+export const removeAllSfaWhys = async (ncpNo) => assertFlagSuccess(await api.postJson(`${QL_PRO}/deleteAllSfaWhys`, { ncp_ref: ncpNo }));

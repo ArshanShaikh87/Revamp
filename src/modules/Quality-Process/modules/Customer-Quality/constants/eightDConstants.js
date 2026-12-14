@@ -96,3 +96,16 @@ export const CAUSE_CLASSIFICATIONS = Object.freeze([
   { value: 'SECONDARY', label: 'Secondary Root Cause' },
   { value: 'NOT_ROOT_CAUSE', label: 'Not a Root Cause' },
 ]);
+
+/**
+ * D4 Systematic Failure Assessment (legacy #SFA). The two questions are answered Yes / No.
+ * These strings are stored in the database and read again by D5 and the reports, so they must not change.
+ */
+export const SFA_ANSWERS = Object.freeze({ YES: 'Yes', NO: 'No' });
+export const SFA_CONTEXT = Object.freeze({
+  STANDARD_MISSING: 'Q1_NO_STANDARD_MISSING',
+  STANDARD_NOT_FOLLOWED: 'Q2_NO_STANDARD_NOT_FOLLOWED',
+  NO_ACTION: 'ASSESSMENT_NO_ACTION_REQUIRED',
+});
+export const SFA_WHY_LEVELS = Object.freeze(['Why 1', 'Why 2', 'Why 3', 'Why 4', 'Why 5']);
+export const SFA_MIN_WHYS = 3;

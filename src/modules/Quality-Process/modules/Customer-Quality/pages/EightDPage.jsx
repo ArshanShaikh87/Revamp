@@ -14,6 +14,7 @@ import pageStyles from '../components/CustomerQualityTabs.module.css';
 import styles from '../components/eightD/eightD.module.css';
 import ContainmentTab from '../components/eightD/ContainmentTab';
 import FishboneTab from '../components/eightD/FishboneTab';
+import SystematicFailureTab from '../components/eightD/SystematicFailureTab';
 
 /** 8D form of a notification (legacy /quality_process = sprReport.html). Step 1: page shell + D1 Create Team. */
 export default function EightDPage() {
@@ -25,7 +26,11 @@ export default function EightDPage() {
   const [activeKey, setActiveKey] = useState(EIGHT_D_TABS[0].key);
   const goToSearch = () => navigate(CUSTOMER_QUALITY_BASE_PATH);
   const toast = useToast();
-  const [nextBlock, setNextBlock] = useState(''); // message while D3 requires the assigned users to be mailed first
+  const [nextBlocks, setNextBlocks] = useState({}); // per tab: why "Next" must wait (D3: assigned users must be mailed, SFA: at least 3 whys)
+  const nextBlockSetters = useMemo(
+    () => Object.fromEntries(['d3', 'sfa'].map((key) => [key, (message) => setNextBlocks((current) => (current[key] === message ? current : { ...current, [key]: message }))])),
+    []
+  );
   const index = EIGHT_D_TABS.findIndex((tab) => tab.key === activeKey);
   const percent = Math.round(((index + 1) / EIGHT_D_TABS.length) * 100);
 
@@ -34,15 +39,17 @@ export default function EightDPage() {
   const tabs = useMemo(() => {
     const contentByKey = {
       d1: <TeamTab ncpNo={ncpNo} userId={userId} />,
-      d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={setNextBlock} />,
+      d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={nextBlockSetters.d3} />,
       d4: <FishboneTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} />,
+      sfa: <SystematicFailureTab ncpNo={ncpNo} canEdit={canEdit} onNextBlockChange={nextBlockSetters.sfa} />,
       d2: <ProblemDefinitionTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onSaved={() => setActiveKey('d3')} />,
     };
     return EIGHT_D_TABS.map((tab) => ({ ...tab, content: contentByKey[tab.key] ?? <ComingSoonTab title={tab.label} /> }));
-    }, [ncpNo, userId, canEdit, detail, params.status]);
+    }, [ncpNo, userId, canEdit, detail, params.status, nextBlockSetters]);
   const goNext = () => {
-  if (activeKey === 'd3' && nextBlock) {
-    toast.error(nextBlock);
+  const block = nextBlocks[activeKey];
+  if (block) {
+    toast.error(block);
     return;
   }
   setActiveKey(EIGHT_D_TABS[index + 1].key);
