@@ -15,6 +15,7 @@ import styles from '../components/eightD/eightD.module.css';
 import ContainmentTab from '../components/eightD/ContainmentTab';
 import FishboneTab from '../components/eightD/FishboneTab';
 import SystematicFailureTab from '../components/eightD/SystematicFailureTab';
+import RootCauseAnalysisTab from '../components/eightD/RootCauseAnalysisTab';
 
 /** 8D form of a notification (legacy /quality_process = sprReport.html). Step 1: page shell + D1 Create Team. */
 export default function EightDPage() {
@@ -28,7 +29,7 @@ export default function EightDPage() {
   const toast = useToast();
   const [nextBlocks, setNextBlocks] = useState({}); // per tab: why "Next" must wait (D3: assigned users must be mailed, SFA: at least 3 whys)
   const nextBlockSetters = useMemo(
-    () => Object.fromEntries(['d3','d4', 'sfa'].map((key) => [key, (message) => setNextBlocks((current) => (current[key] === message ? current : { ...current, [key]: message }))])),
+    () => Object.fromEntries(['d3','d4', 'sfa', 'rca'].map((key) => [key, (message) => setNextBlocks((current) => (current[key] === message ? current : { ...current, [key]: message }))])),
     []
   );
   const index = EIGHT_D_TABS.findIndex((tab) => tab.key === activeKey);
@@ -42,6 +43,7 @@ export default function EightDPage() {
       d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={nextBlockSetters.d3} />,
       d4: <FishboneTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onNextBlockChange={nextBlockSetters.d4} />,
       sfa: <SystematicFailureTab ncpNo={ncpNo} canEdit={canEdit} onNextBlockChange={nextBlockSetters.sfa} />,
+            rca: <RootCauseAnalysisTab ncpNo={ncpNo} canEdit={canEdit} onNextBlockChange={nextBlockSetters.rca} />,
       d2: <ProblemDefinitionTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onSaved={() => setActiveKey('d3')} />,
     };
     return EIGHT_D_TABS.map((tab) => ({ ...tab, content: contentByKey[tab.key] ?? <ComingSoonTab title={tab.label} /> }));

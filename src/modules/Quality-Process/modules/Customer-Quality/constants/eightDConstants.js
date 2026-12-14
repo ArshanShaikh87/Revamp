@@ -109,3 +109,9 @@ export const SFA_CONTEXT = Object.freeze({
 });
 export const SFA_WHY_LEVELS = Object.freeze(['Why 1', 'Why 2', 'Why 3', 'Why 4', 'Why 5']);
 export const SFA_MIN_WHYS = 3;
+
+
+/** Root Cause Analysis (legacy #4): up to 5 whys for "occurrence" and 5 for "non-detection" per root cause, at least 3 of each to go on. */
+export const RCA_KINDS = Object.freeze({ OCCURRENCE: 'occurrence', NON_DETECTION: 'nonDetection' });
+export const RCA_WHY_NUMBERS = Object.freeze([1, 2, 3, 4, 5]);
+export const RCA_MIN_WHYS = 3;

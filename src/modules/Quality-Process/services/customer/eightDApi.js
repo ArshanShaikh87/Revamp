@@ -182,3 +182,15 @@ export const removeSfaWhy = async (detailId) => assertFlagSuccess(await api.post
 
 /** SFA: removes every why of a notification (legacy deleteAllSfaWhys). */
 export const removeAllSfaWhys = async (ncpNo) => assertFlagSuccess(await api.postJson(`${QL_PRO}/deleteAllSfaWhys`, { ncp_ref: ncpNo }));
+
+
+/** RCA: the root-cause rows with their why-why analysis (legacy getDetailTable, only the RC rows). */
+export const getWhyAnalysisRows = async (ncpNo, signal) =>
+  asList(await api.postJson(`${QL_PRO}/getDetailTable`, { id: ncpNo }, { signal })).filter((row) => row.s_type === ROOT_CAUSE_TYPE);
+
+/** RCA: saves one why (new or edited). `why` is the stored level, see toStoredLevel (legacy updateRawTable). */
+export const saveWhyAnalysis = ({ ncpNo, detailId, why, description }) =>
+  api.postJson(`${QL_PRO}/updateRawTable`, { why, desc: description, upDateId: detailId, id: ncpNo, s_tym: today() });
+
+/** RCA: clears one why of a root-cause row (legacy deleteWhyRow). */
+export const removeWhyAnalysis = ({ ncpNo, detailId, why }) => api.postJson(`${QL_PRO}/deleteWhyRow`, { why, upDateId: detailId, id: ncpNo });

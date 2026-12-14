@@ -1,0 +1,16 @@
+.tagline { margin: 0 0 1rem; font-size: 0.85rem; color: var(--warning); }
+.cause { margin-bottom: 1.25rem; border: 1px solid var(--border-glass); border-radius: 10px; overflow: hidden; }
+.causeHeader { padding: 0.65rem 1rem; background: var(--bg-tertiary); font-size: 0.95rem; overflow-wrap: anywhere; }
+.causeType { font-weight: 700; color: var(--danger); }
+.kinds { display: grid; gap: 1rem; padding: 1rem; }
+.kind { padding: 0.9rem; border: 1px solid var(--border-glass); border-radius: 8px; }
+.kindTitle { margin: 0 0 0.75rem; padding-bottom: 0.4rem; font-size: 0.9rem; font-weight: 700; border-bottom: 1px solid var(--border-glass); }
+.occurrence .kindTitle { color: var(--danger); }
+.nonDetection .kindTitle { color: var(--primary); }
+.whyForm { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); gap: 1rem; align-items: start; margin-bottom: 1rem; }
+.whyForm > :last-child { grid-column: 1 / -1; }
+.description { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .whyForm { grid-template-columns: minmax(0, 1fr); }
+}
