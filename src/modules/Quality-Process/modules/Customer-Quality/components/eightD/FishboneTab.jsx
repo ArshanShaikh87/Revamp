@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Lock, Plus, X } from 'lucide-react';
 import { Button, ConfirmDialog, Panel, useToast } from '../../../../components/ui';
 import { CAUSES_PER_CATEGORY, FISHBONE_CATEGORIES } from '../../constants/eightDConstants';
@@ -8,6 +8,7 @@ import { isSameUser } from '../../utils/containment';
 import { EMPTY_CAUSE, hasAnyCause, isWhyWhyStarted } from '../../utils/fishbone';
 import { BLOCK_HEIGHT, CELL_WIDTH_PERCENT, DIAGRAM_HEIGHT, GRID_COLUMNS, LAYOUT } from '../../utils/fishboneLayout';
 import CauseLibraryModal from './CauseLibraryModal';
+import { getCauseLibraryBlock } from '../../utils/causeLibrary';
 import ExtraCausesModal from './ExtraCausesModal';
 import FishboneBones from './FishboneBones';
 import shared from './eightD.module.css';
@@ -54,7 +55,7 @@ function CauseRow({ number, cause, isLocked, whyWhyStarted, canEdit, onChange, o
   );
 }
 
-function FishboneForm({ ncpNo, userId, saved, record, remarks, rootCauses, canEdit, canEditExtra, isSaving, onSave, onSaveExtra, onReload }) {
+function FishboneForm({ ncpNo, userId, saved, record, remarks, rootCauses, canEdit, canEditExtra, isSaving, onSave, onSaveExtra, onReload , onNextBlockChange }) {
   const toast = useToast();
   const [draft, setDraft] = useState(saved);
   const [error, setError] = useState('');
@@ -64,6 +65,13 @@ function FishboneForm({ ncpNo, userId, saved, record, remarks, rootCauses, canEd
 
   // Extra causes as saved, per category; the diagram shows how many each category already has.
   const extraByCategory = useMemo(() => FISHBONE_CATEGORIES.map(({ suffix }) => toExtraCauses(record, remarks, suffix)), [record, remarks]);
+    
+  // "Next" waits until every ticked cause is validated in the cause library; nobody can fix that on a closed notification.
+  const nextBlock = useMemo(() => (canEdit ? getCauseLibraryBlock(saved, extraByCategory, rootCauses) : ''), [canEdit, saved, extraByCategory, rootCauses]);
+  useEffect(() => {
+    onNextBlockChange?.(nextBlock);
+    return () => onNextBlockChange?.('');
+  }, [nextBlock, onNextBlockChange]);
 
   const openExtra = (categoryIndex) => {
     if (!hasInitialCauses(saved.causes, categoryIndex)) {
@@ -201,7 +209,7 @@ function FishboneForm({ ncpNo, userId, saved, record, remarks, rootCauses, canEd
 }
 
 /** D4 Cause Identification / Fish Bone (legacy #9). The six categories x three causes, and the extra causes of each category; the cause library follows. */
-export default function FishboneTab({ ncpNo, userId, canEdit }) {
+export default function FishboneTab({ ncpNo, userId, canEdit, onNextBlockChange }) {
   const toast = useToast();
   const { saved, record, remarks, createdBy, rootCauses, error, isSaving, save, saveExtra, reload } = useFishbone({ ncpNo, toast });
   // Like the legacy page, only the user who created the notification can change the extra causes.
@@ -225,6 +233,7 @@ export default function FishboneTab({ ncpNo, userId, canEdit }) {
           onSave={save}
           onSaveExtra={saveExtra}
           onReload={reload}
+          onNextBlockChange={onNextBlockChange}
         />
       )}
     </Panel>

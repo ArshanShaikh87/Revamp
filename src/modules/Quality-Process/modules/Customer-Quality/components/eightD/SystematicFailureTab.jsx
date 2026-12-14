@@ -103,7 +103,7 @@ export default function SystematicFailureTab({ ncpNo, canEdit, onNextBlockChange
   const toast = useToast();
   const { hasLoaded, error, answers, whys, isSaving, saveAnswers, saveWhy, removeWhy } = useSystematicFailure({ ncpNo, toast });
   const [pendingChange, setPendingChange] = useState(null); // an answer change that waits for the user's confirmation
-  const nextBlock = hasLoaded ? getNextBlock(answers, whys) : '';
+  const nextBlock = hasLoaded && canEdit ? getNextBlock(answers, whys) : '';
 
   useEffect(() => {
     onNextBlockChange?.(nextBlock);

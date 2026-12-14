@@ -1,4 +1,4 @@
-import { CAUSE_CLASSIFICATIONS, FISHBONE_CATEGORIES } from '../constants/eightDConstants';
+import { CAUSE_CLASSIFICATIONS, CAUSES_PER_CATEGORY, FISHBONE_CATEGORIES } from '../constants/eightDConstants';
 
 const same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
 const CLASSIFICATION_VALUES = CAUSE_CLASSIFICATIONS.map((item) => item.value);
@@ -60,4 +60,30 @@ export const hasErrors = (errors) => Object.values(errors).some(Boolean);
 export const buildCauseValidationPayload = ({ ncpNo, userId, suffix, number, text, remark, status }) => {
   const trimmedRemark = remark.trim();
   return { val1: text, val2: trimmedRemark, sts: status, k: number, type: suffix, uid: userId, ncp_ref: ncpNo, concate_val: `1;${text};${trimmedRemark};${status}` };
+};
+
+/** True when the cause was saved in the cause library with a validation text and a status (what the library's Save requires). */
+export const isCauseValidated = (row) => readClassification(row.s_root_cause_type) !== '' && readSavedRemark(row.s_status).trim() !== '';
+
+const SHOWN_CAUSES = 3;
+const MAX_CAUSE_LENGTH = 40;
+const shorten = (text) => (text.length > MAX_CAUSE_LENGTH ? `${text.slice(0, MAX_CAUSE_LENGTH)}...` : text);
+
+/**
+ * Message that blocks "Next" on D4 (legacy validateCauseLibrary): every cause ticked in the fishbone
+ * (grid or extra causes) needs its validation text and status in the cause library. '' when nothing is missing.
+ * A ticked cause with no root-cause row is skipped: the library cannot show it, so the user could not fix it there.
+ */
+export const getCauseLibraryBlock = (savedDraft, extraByCategory, rootCauses) => {
+  const missing = FISHBONE_CATEGORIES.flatMap((category, categoryIndex) => {
+    const start = categoryIndex * CAUSES_PER_CATEGORY;
+    const ticked = [...savedDraft.causes.slice(start, start + CAUSES_PER_CATEGORY), ...extraByCategory[categoryIndex]].filter((cause) => cause.picked && cause.text.trim() !== '');
+    return ticked
+      .map((cause) => ({ cause, row: rootCauses.find((rc) => same(rc.s_type_seq_no, category.label) && same(rc.s_col_1, cause.text)) }))
+      .filter(({ row }) => row && !isCauseValidated(row))
+      .map(({ cause }) => `${category.label}: ${shorten(cause.text.trim())}`);
+  });
+  if (missing.length === 0) return '';
+  const more = missing.length > SHOWN_CAUSES ? ` and ${missing.length - SHOWN_CAUSES} more` : '';
+  return `Please fill all required Cause Library fields (validation and status) for: ${missing.slice(0, SHOWN_CAUSES).join('; ')}${more}`;
 };
