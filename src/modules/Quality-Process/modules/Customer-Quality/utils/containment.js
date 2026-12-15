@@ -4,7 +4,7 @@ const normalise = (text) => String(text ?? '').trim().toLowerCase();
 export const isSameUser = (first, second) => normalise(first) !== '' && normalise(first) === normalise(second);
 
 /** The backend keeps D3 dates as YYYY-MM-DD text; anything else shows as an empty date. */
-const toDateInput = (value) => (/^\d{4}-\d{2}-\d{2}/.test(String(value ?? '')) ? String(value).slice(0, 10) : '');
+export const toDateInput = (value) => (/^\d{4}-\d{2}-\d{2}/.test(String(value ?? '')) ? String(value).slice(0, 10) : '');
 
 /** Form values of one D3 row from its saved record (or empty values for a row that was never saved). */
 export const toRowForm = (saved) => ({

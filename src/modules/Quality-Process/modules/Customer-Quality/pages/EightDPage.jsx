@@ -16,6 +16,7 @@ import ContainmentTab from '../components/eightD/ContainmentTab';
 import FishboneTab from '../components/eightD/FishboneTab';
 import SystematicFailureTab from '../components/eightD/SystematicFailureTab';
 import RootCauseAnalysisTab from '../components/eightD/RootCauseAnalysisTab';
+import CorrectiveActionsTab from '../components/eightD/CorrectiveActionsTab';
 
 /** 8D form of a notification (legacy /quality_process = sprReport.html). Step 1: page shell + D1 Create Team. */
 export default function EightDPage() {
@@ -40,6 +41,7 @@ export default function EightDPage() {
   const tabs = useMemo(() => {
     const contentByKey = {
       d1: <TeamTab ncpNo={ncpNo} userId={userId} />,
+      d5: <CorrectiveActionsTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} />,
       d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={nextBlockSetters.d3} />,
       d4: <FishboneTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onNextBlockChange={nextBlockSetters.d4} />,
       sfa: <SystematicFailureTab ncpNo={ncpNo} canEdit={canEdit} onNextBlockChange={nextBlockSetters.sfa} />,

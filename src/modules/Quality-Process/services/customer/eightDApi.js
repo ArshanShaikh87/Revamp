@@ -94,7 +94,7 @@ export const saveContainmentAction = ({ ncpNo, actionKey, detailId, when, who, d
   });
 
 /** D3: tells the assigned users that actions are waiting for them (legacy sendAssignedMail). */
-export const sendAssignedMail = ({ ncpNo, assignedUsers, sentBy, complaintStatus, productName, complaintDescription, customerName }) =>
+export const sendAssignedMail = ({ ncpNo, assignedUsers, sentBy, complaintStatus, productName, complaintDescription, customerName ,tab = '3' }) =>
   api.postJson(`${QL_PRO}/sendAssignedMail`, {
     assignedUsers,
     assigned_users: assignedUsers,
@@ -194,3 +194,48 @@ export const saveWhyAnalysis = ({ ncpNo, detailId, why, description }) =>
 
 /** RCA: clears one why of a root-cause row (legacy deleteWhyRow). */
 export const removeWhyAnalysis = ({ ncpNo, detailId, why }) => api.postJson(`${QL_PRO}/deleteWhyRow`, { why, upDateId: detailId, id: ncpNo });
+
+/** Type stored for D5 corrective actions in the detail table. */
+export const CORRECTIVE_ACTION_TYPE = 'CAL';
+
+/** D5: root causes with their whys, the SFA whys and the saved corrective actions of a notification (legacy getDetailTable). */
+export const getCorrectiveActionData = async (ncpNo, signal) => {
+  const rows = asList(await api.postJson(`${QL_PRO}/getDetailTable`, { id: ncpNo }, { signal }));
+  return {
+    rootCauseRows: rows.filter((row) => row.s_type === ROOT_CAUSE_TYPE),
+    sfaWhyRows: rows.filter((row) => row.s_type === SFA_WHY_TYPE),
+    actions: rows.filter((row) => row.s_type === CORRECTIVE_ACTION_TYPE),
+  };
+};
+
+/**
+ * D5: saves one corrective action, or updates it when detailId is given (legacy AddCAAction_typeSeq -> addActionCA_qp).
+ * kind is 'Occurrence' or 'Non-Detection'; the backend reads the matching group of fields (col* or cal_o_*) and
+ * `sequence` is the root-cause section (or SFA_AUTO). `reference` is the last why the action answers.
+ */
+export const saveCorrectiveAction = ({ ncpNo, detailId, kind, sequence, reference, what, remarks, who, when, department, isAssignedToMe }) => {
+  const isOccurrence = kind === 'Occurrence';
+  const fields = (values) => ({ 1: values.what, 2: values.remarks, 3: values.who, 4: values.when });
+  const filled = fields({ what, remarks, who, when });
+  const empty = fields({ what: '', remarks: '', who: '', when: '' });
+  const group = isOccurrence ? filled : empty;
+  const otherGroup = isOccurrence ? empty : filled;
+  return api.postJson(`${QL_PRO}/addActionCA_qp`, {
+    col1: group[1], col2: group[2], col3: group[3], col4: group[4],
+    col5: isOccurrence ? undefined : '', col6: isOccurrence ? undefined : '',
+    cal_o_1: otherGroup[1], cal_o_2: otherGroup[2], cal_o_3: otherGroup[3], cal_o_4: otherGroup[4],
+    cal_o_5: isOccurrence ? '' : undefined, cal_o_6: isOccurrence ? '' : undefined,
+    s_action_type: kind,
+    typeSeq: sequence,
+    s_ncp_no: ncpNo,
+    s_type: CORRECTIVE_ACTION_TYPE,
+    idd: detailId ?? '',
+    refid: reference,
+    sts: kind,
+    dept_col: department,
+    is_assigned_user: isAssignedToMe ? '1' : '0',
+  });
+};
+
+/** D5: removes one corrective action (legacy DeleteRow -> deleteRawTable). */
+export const removeCorrectiveAction = (detailId) => api.postJson(`${QL_PRO}/deleteRawTable`, { id: detailId });

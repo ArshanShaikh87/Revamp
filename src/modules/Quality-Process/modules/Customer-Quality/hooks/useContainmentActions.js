@@ -36,7 +36,7 @@ export default function useContainmentActions({ ncpNo, userId, mailContext, toas
       await run(ncpNo);
       return true;
     } catch {
-      toast.error('Could not save this action. Please try again.');
+      toast.error('Could not save this action. Session expired Please login again.');
       return false;
     } finally {
       setSavingKey(null);

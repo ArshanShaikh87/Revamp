@@ -115,3 +115,12 @@ export const SFA_MIN_WHYS = 3;
 export const RCA_KINDS = Object.freeze({ OCCURRENCE: 'occurrence', NON_DETECTION: 'nonDetection' });
 export const RCA_WHY_NUMBERS = Object.freeze([1, 2, 3, 4, 5]);
 export const RCA_MIN_WHYS = 3;
+
+/** D5 (legacy #5): the section key the backend uses for the systematic failure assessment. */
+export const SFA_SEQUENCE = 'SFA_AUTO';
+
+/** D5 corrective actions come in two kinds; `rcaKind` is the matching why-why analysis of a root cause. */
+export const CORRECTIVE_KINDS = Object.freeze([
+  { key: 'Occurrence', title: 'Corrective Action (Occurrence)', hint: 'Stops the problem from happening again.', rcaKind: RCA_KINDS.OCCURRENCE },
+  { key: 'Non-Detection', title: 'Corrective Action (Non-Detection)', hint: 'Makes sure the problem is caught if it happens again.', rcaKind: RCA_KINDS.NON_DETECTION },
+]);
