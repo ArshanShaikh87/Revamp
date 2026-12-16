@@ -32,7 +32,7 @@ export default function CorrectiveActionsTab({ ncpNo, userId, canEdit, detail, c
 
   if (!ready) {
     return (
-      <Panel title={PANEL_TITLE}>
+      <Panel title={PANEL_TITLE} className={styles.panelWide}>
         <p className={error ? styles.error : styles.note} role={error ? 'alert' : undefined}>{error || 'Loading...'}</p>
       </Panel>
     );
@@ -47,7 +47,7 @@ export default function CorrectiveActionsTab({ ncpNo, userId, canEdit, detail, c
   };
 
   return (
-    <Panel title={PANEL_TITLE}>
+    <Panel title={PANEL_TITLE} className={styles.panelWide}>
       <p className={styles.tagline}>As soon as the root cause of the problem has been identified, it is possible to search for the best possible solution.</p>
       {!canEdit && <p className={styles.note}>This notification is not in 8D progress, so it cannot be edited.</p>}
       {canEdit && !isMainUser && <p className={styles.note}>You can update only the actions assigned to you.</p>}

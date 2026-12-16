@@ -69,7 +69,7 @@ export default function EightDPage() {
   }
 
   return (
-    <div className="page-container">
+    <div className={`page-container ${styles.pageWide}`}>
       <PageHeader title="8D Customer Complaint Response" subtitle="Systematic approach towards complaint resolution" />
 
       {status === 'loading' && <p className={pageStyles.muted}>Loading notification...</p>}

@@ -7,7 +7,7 @@ import styles from './CorrectiveActionsTab.module.css';
 
 /**
  * One kind of corrective action (Occurrence / Non-Detection) of one root-cause tab:
- * the saved actions as cards and the form to add or edit one.
+ * a heading, the add/edit form and the saved actions as a full-width table.
  */
 export default function ActionSection({ kind, rows, employees, canAdd, canEditRow, canDeleteRow, busyKey, targetKey, onSave, onDelete }) {
   const [form, setForm] = useState(EMPTY_ACTION_FORM);
@@ -56,55 +56,66 @@ export default function ActionSection({ kind, rows, employees, canAdd, canEditRo
   };
 
   const showForm = canAdd || editing !== null;
+  const showActions = rows.some((row) => canEditRow(row) || canDeleteRow(row));
 
   return (
-    <section className={styles.card} aria-label={kind.title}>
-      <header className={styles.cardHeader}>
-        <div>
-          <h3 className={styles.cardTitle}>{kind.title}</h3>
-          <p className={styles.cardHint}>{kind.hint}</p>
-        </div>
+    <section className={styles.section} aria-label={kind.title}>
+      <header className={styles.sectionHeader}>
+        <h3 className={styles.sectionTitle}>{kind.title}</h3>
         <span className={styles.count} aria-label={`${rows.length} actions`}>{rows.length}</span>
+        <p className={styles.sectionHint}>{kind.hint}</p>
       </header>
 
-      <div className={styles.cardBody}>
-        {showForm && (
-          <div className={[styles.form, editing && styles.editing].filter(Boolean).join(' ')}>
-            <TextField className={styles.span2} label="What" name="what" value={form.what} onChange={(e) => setField('what', e.target.value)} multiline rows={2} placeholder="Action to be taken" error={errors.what} disabled={isSaving} required />
-            <SearchableSelect label="Who" name="who" value={form.who} onChange={handleWhoChange} options={whoOptions} placeholder="Search or select a user" error={errors.who} disabled={isSaving} required />
-            <TextField label="Department" name="department" value={form.department} onChange={(e) => setField('department', e.target.value)} disabled={isSaving} />
-            <DateField allowFuture label="When" name="when" value={form.when} onChange={(e) => setField('when', e.target.value)} error={errors.when} disabled={isSaving} required />
-            <TextField label="Remarks" name="remarks" value={form.remarks} onChange={(e) => setField('remarks', e.target.value)} disabled={isSaving} />
-            <div className={[styles.formActions, styles.span2].join(' ')}>
-              <Button variant="primary" size="sm" onClick={submit} loading={isSaving}>{editing ? 'Update action' : 'Add action'}</Button>
-              {editing && <Button variant="secondary" size="sm" onClick={reset} disabled={isSaving}>Cancel</Button>}
-            </div>
+      {showForm && (
+        <div className={[styles.form, editing && styles.editing].filter(Boolean).join(' ')}>
+          <TextField className={styles.span2} label="What" name="what" value={form.what} onChange={(e) => setField('what', e.target.value)} multiline rows={2} placeholder="Action to be taken" error={errors.what} disabled={isSaving} required />
+          <DateField allowFuture label="When" name="when" value={form.when} onChange={(e) => setField('when', e.target.value)} error={errors.when} disabled={isSaving} required />
+          <SearchableSelect label="Who" name="who" value={form.who} onChange={handleWhoChange} options={whoOptions} placeholder="Search or select a user" error={errors.who} disabled={isSaving} required />
+          <TextField label="Department" name="department" value={form.department} onChange={(e) => setField('department', e.target.value)} disabled={isSaving} />
+          <TextField label="Remarks" name="remarks" value={form.remarks} onChange={(e) => setField('remarks', e.target.value)} disabled={isSaving} />
+          <div className={styles.formActions}>
+            <Button variant="primary" size="sm" onClick={submit} loading={isSaving}>{editing ? 'Update action' : 'Add action'}</Button>
+            {editing && <Button variant="secondary" size="sm" onClick={reset} disabled={isSaving}>Cancel</Button>}
           </div>
-        )}
+        </div>
+      )}
 
-        {rows.length === 0 && <p className={styles.empty}>No actions added yet.</p>}
-        {rows.length > 0 && (
-          <ul className={styles.list}>
-            {rows.map((row) => (
-              <li key={row.n_qly_details_no} className={styles.item}>
-                <div className={styles.itemMain}>
-                  <p className={styles.what}>{row.s_col_1}</p>
-                  {row.s_col_2 && <p className={styles.remarks}>{row.s_col_2}</p>}
-                  <div className={styles.chips}>
-                    <span className={styles.chip}>Who: <strong>{row.s_col_3}</strong></span>
-                    {row.s_col_9 && <span className={styles.chip}>Dept: <strong>{row.s_col_9}</strong></span>}
-                    <span className={styles.chip}>When: <strong>{formatActionDate(row.s_col_4) || '--'}</strong></span>
-                  </div>
-                </div>
-                <div className={styles.itemActions}>
-                  {canEditRow(row) && <Button variant="outline" size="sm" onClick={() => startEdit(row)} disabled={isSaving} aria-label={`Edit action: ${row.s_col_1}`}>Edit</Button>}
-                  {canDeleteRow(row) && <Button variant="danger" size="sm" onClick={() => onDelete(row)} aria-label={`Delete action: ${row.s_col_1}`}>Delete</Button>}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {rows.length === 0 && <p className={styles.empty}>No actions added yet.</p>}
+      {rows.length > 0 && (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>What</th>
+                <th>When</th>
+                <th>Who</th>
+                <th>Department</th>
+                <th>Remarks</th>
+                {showActions && <th>Action</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.n_qly_details_no}>
+                  <td data-label="What" className={styles.whatCell}>{row.s_col_1}</td>
+                  <td data-label="When" className={styles.nowrap}>{formatActionDate(row.s_col_4) || '--'}</td>
+                  <td data-label="Who">{row.s_col_3}</td>
+                  <td data-label="Department">{row.s_col_9 || '--'}</td>
+                  <td data-label="Remarks" className={styles.remarksCell}>{row.s_col_2 || '--'}</td>
+                  {showActions && (
+                    <td data-label="Action">
+                      <div className={styles.itemActions}>
+                        {canEditRow(row) && <Button variant="outline" size="sm" onClick={() => startEdit(row)} disabled={isSaving} aria-label={`Edit action: ${row.s_col_1}`}>Edit</Button>}
+                        {canDeleteRow(row) && <Button variant="danger" size="sm" onClick={() => onDelete(row)} aria-label={`Delete action: ${row.s_col_1}`}>Delete</Button>}
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   );
 }
