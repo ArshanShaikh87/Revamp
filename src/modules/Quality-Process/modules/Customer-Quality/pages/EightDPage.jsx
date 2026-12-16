@@ -20,6 +20,8 @@ import CorrectiveActionsTab from '../components/eightD/CorrectiveActionsTab';
 import MonitoringTab from '../components/eightD/MonitoringTab';
 import PreventionTab from '../components/eightD/PreventionTab';
 import ProblemAwarenessTab from '../components/eightD/ProblemAwarenessTab';
+import ReviewTab from '../components/eightD/ReviewTab';
+import { sendClosureMail } from '../../../services/customer/eightDApi';
 
 /** 8D form of a notification (legacy /quality_process = sprReport.html). Step 1: page shell + D1 Create Team. */
 export default function EightDPage() {
@@ -54,6 +56,7 @@ const setActiveKey = useCallback(
       d6: <MonitoringTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} isActive={activeKey === 'd6'} />,
       d7: <PreventionTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} isActive={activeKey === 'd7'} />,
       awareness: <ProblemAwarenessTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onSaved={() => setActiveKey('review')} />,
+      review: <ReviewTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} isActive={activeKey === 'review'} />,
       d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={nextBlockSetters.d3} />,
       d4: <FishboneTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onNextBlockChange={nextBlockSetters.d4} />,
       sfa: <SystematicFailureTab ncpNo={ncpNo} canEdit={canEdit} onNextBlockChange={nextBlockSetters.sfa} />,
@@ -68,6 +71,9 @@ const setActiveKey = useCallback(
     toast.error(block);
     return;
   }
+    // Leaving the review step tells the D1 team that the report is ready for closure (legacy triggerClosureMail).
+  // The backend sends this mail only once, so clicking Next again is harmless; a failed mail must not stop the user.
+  if (activeKey === 'review' && canEdit) sendClosureMail(ncpNo).catch(() => {});
   setActiveKey(EIGHT_D_TABS[index + 1].key);
 };
 

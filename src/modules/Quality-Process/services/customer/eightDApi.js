@@ -320,3 +320,36 @@ export const removePreventionFile = (fileId) => api.postForm(`${QL_PRO}/delete_D
 
 /** Address of an uploaded file (the legacy page used s_file_path + "/" + s_new_name). */
 export const preventionFileUrl = (row) => buildUrl(`${row.s_file_path}/${row.s_new_name}`);
+
+/** Type stored for the review of documents / systems (D7B) in the detail table. */
+export const REVIEW_TYPE = 'RDS';
+
+/** Saved review rows of a notification (legacy getDetailTable, only the RDS rows). */
+export const getReviewRecords = async (ncpNo, signal) => {
+  const rows = await api.postJson(`${QL_PRO}/getDetailTable`, { id: ncpNo }, { signal });
+  return asList(rows).filter((row) => row.s_type === REVIEW_TYPE);
+};
+
+/**
+ * Saves one review row, or updates it when detailId is given (legacy AddCAAction -> addActionCA_qp, type RDS).
+ * For RDS the backend inserts unless BOTH idd and rdsid are filled, so a new row must not send idd at all
+ * (an empty string would turn every edit into an insert).
+ */
+export const saveReviewRecord = ({ ncpNo, detailId, plan, details, responsible, planDate, actualDate, status }) =>
+  api.postJson(`${QL_PRO}/addActionCA_qp`, {
+    col1: plan,
+    s_reviw_detail: details,
+    col2: responsible,
+    col3: planDate,
+    col4: actualDate,
+    col5: status,
+    col6: '',
+    s_ncp_no: ncpNo,
+    s_type: REVIEW_TYPE,
+    ...(detailId ? { idd: detailId, rdsid: detailId } : { rdsid: '' }),
+    SELCT_1: '',
+    dept_col: '',
+  });
+
+/** Tells the D1 team that the report is ready for closure (legacy triggerClosureMail). The backend sends it only once. */
+export const sendClosureMail = (ncpNo) => api.postForm(`${QL_PRO}/send_closure_mail`, { ncp_ref: ncpNo });
