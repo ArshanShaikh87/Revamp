@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../../context/AuthContext';
 import { Button, PageHeader, Panel, Tabs, useToast } from '../../../components/ui';
@@ -23,10 +23,16 @@ import MonitoringTab from '../components/eightD/MonitoringTab';
 export default function EightDPage() {
   const navigate = useNavigate();
   const { userId } = useAuth();
-  const { params } = useQueryParams();
+  const { params, setSearchParams } = useQueryParams();
   const ncpNo = params.ncp;
   const { detail, status, reload } = useEightDComplaint(ncpNo);
-  const [activeKey, setActiveKey] = useState(EIGHT_D_TABS[0].key);
+  // The open step lives in the URL (?step=d6), so a refresh stays on the same step.
+const stepFromUrl = EIGHT_D_TABS.some((tab) => tab.key === params.step) ? params.step : EIGHT_D_TABS[0].key;
+const activeKey = stepFromUrl;
+const setActiveKey = useCallback(
+  (key) => setSearchParams((current) => { const next = new URLSearchParams(current); next.set('step', key); return next; }, { replace: true }),
+  [setSearchParams]
+);
   const goToSearch = () => navigate(CUSTOMER_QUALITY_BASE_PATH);
   const toast = useToast();
   const [nextBlocks, setNextBlocks] = useState({}); // per tab: why "Next" must wait (D3: assigned users must be mailed, SFA: at least 3 whys)
