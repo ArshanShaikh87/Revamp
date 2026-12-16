@@ -59,39 +59,46 @@ const todayIso = () => new Date().toLocaleDateString('en-CA');
  * The first save inserts the row with the text as it is, so an apostrophe would break the SQL
  * (later saves are escaped by the backend). Typographic apostrophes avoid that.
  */
-const straightenApostrophes = (text) => text.replaceAll("'", '\u2019');
+export const straightenApostrophes = (text) => text.replaceAll("'", '\u2019');
 
 /**
  * Payload of insertQlNoti for the D2 save. The backend rewrites the whole record,
  * so everything D2 does not edit is sent back unchanged from the loaded record.
  */
+/**
+ * Payload of insertQlNoti. The backend rewrites the whole record, so everything a step does not edit
+ * is sent back unchanged from the loaded record; `changes` goes on top.
+ */
+export const buildRecordPayload = ({ record, userId, changes = {} }) => ({
+  NCP_ref: record.s_ncp_no,
+  NCP_ref_date: record.d_cmplt_rcv_date ?? '',
+  problemScope: record.s_problem_scope ?? '',
+  problemSeverity: record.s_problem_severity ?? '',
+  Inhouse: record.s_problem_in_house ?? '',
+  customer: record.s_problem_by_customer ?? '',
+  other: record.s_problem_by_other ?? '',
+  cp: record.n_cp ?? '',
+  cpk: record.n_cpk ?? '',
+  ppm: record.s_present_ppm ?? '',
+  pars: record.s_pro_audit_rating_score ?? '',
+  problem_break_down: record.s_problem_break_down ?? '',
+  ...toFlags(record.s_attachments, ATTACHMENT_FLAGS),
+  ...toFlags(record.s_root_analysis, ROOT_ANALYSIS_FLAGS),
+  editorDesc: record.s_problem_defination ?? '',
+  step: '',
+  status: COMPLAINT_STATUS.IN_PROGRESS,
+  uid: userId,
+  tym: todayIso(),
+  s_closure_date: record.s_closure_date ?? '',
+  ...changes,
+});
+
+/** Payload of the D2 save: the description and the breakdown on top of the unchanged record. */
 export const buildProblemDefinitionPayload = ({ record, userId, descriptionHtml, breakdown }) => {
   const html = descriptionHtml === EMPTY_EDITOR_HTML ? '' : descriptionHtml.trim();
   const isFirstSave = !record.s_ncp_ref_no;
   const text = `${html}${PROBLEM_DEFINITION_SEPARATOR}${JSON.stringify({ ...EMPTY_BREAKDOWN, ...breakdown })}`;
-
-  return {
-    NCP_ref: record.s_ncp_no,
-    NCP_ref_date: record.d_cmplt_rcv_date ?? '',
-    problemScope: record.s_problem_scope ?? '',
-    problemSeverity: record.s_problem_severity ?? '',
-    Inhouse: record.s_problem_in_house ?? '',
-    customer: record.s_problem_by_customer ?? '',
-    other: record.s_problem_by_other ?? '',
-    cp: record.n_cp ?? '',
-    cpk: record.n_cpk ?? '',
-    ppm: record.s_present_ppm ?? '',
-    pars: record.s_pro_audit_rating_score ?? '',
-    problem_break_down: record.s_problem_break_down ?? '',
-    ...toFlags(record.s_attachments, ATTACHMENT_FLAGS),
-    ...toFlags(record.s_root_analysis, ROOT_ANALYSIS_FLAGS),
-    editorDesc: isFirstSave ? straightenApostrophes(text) : text,
-    step: '',
-    status: COMPLAINT_STATUS.IN_PROGRESS,
-    uid: userId,
-    tym: todayIso(),
-    s_closure_date: record.s_closure_date ?? '',
-  };
+  return buildRecordPayload({ record, userId, changes: { editorDesc: isFirstSave ? straightenApostrophes(text) : text } });
 };
 
 /** User friendly reason for a failed save. */

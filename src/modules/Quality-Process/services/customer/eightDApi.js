@@ -1,4 +1,5 @@
 import { buildProblemDefinitionPayload } from '../../modules/Customer-Quality/utils/problemDefinition';
+import { buildAwarenessPayload } from '../../modules/Customer-Quality/utils/problemAwareness';
 import api, { buildUrl } from '../apiClient';
 
 const QL_PRO = '/qlPro';
@@ -69,6 +70,8 @@ export const getEightDRecord = async (ncpNo, signal) => {
 
 /** D2: saves the problem definition (legacy getNotiFicationDet -> insertQlNoti). */
 export const saveProblemDefinition = (data) => api.postJson(`${QL_PRO}/insertQlNoti`, buildProblemDefinitionPayload(data));
+/** Problem Awareness: saves scope, severity, source and process history (legacy getNotiFicationDet -> insertQlNoti). */
+export const saveProblemAwareness = (data) => api.postJson(`${QL_PRO}/insertQlNoti`, buildAwarenessPayload(data));
 
 /** Type stored for D3 rows in the detail table. */
 export const CONTAINMENT_TYPE = 'CA';

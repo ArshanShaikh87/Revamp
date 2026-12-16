@@ -25,7 +25,8 @@ export default function useProblemDefinition({ ncpNo, userId, toast }) {
   const save = async ({ descriptionHtml, breakdown }) => {
     setIsSaving(true);
     try {
-      await saveProblemDefinition({ record, userId, descriptionHtml, breakdown });
+      const latest = (await getEightDRecord(ncpNo)) ?? record; // never send back a stale copy of what D2 does not edit
+      await saveProblemDefinition({ record: latest, userId, descriptionHtml, breakdown });
       toast.success('Problem definition saved.');
       await run(ncpNo);
       return true;
