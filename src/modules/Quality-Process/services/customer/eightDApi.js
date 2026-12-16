@@ -239,3 +239,35 @@ export const saveCorrectiveAction = ({ ncpNo, detailId, kind, sequence, referenc
 
 /** D5: removes one corrective action (legacy DeleteRow -> deleteRawTable). */
 export const removeCorrectiveAction = (detailId) => api.postJson(`${QL_PRO}/deleteRawTable`, { id: detailId });
+/** Type stored for D6 monitoring records in the detail table. */
+export const MONITORING_TYPE = 'MEOC';
+
+/** D6: saved monitoring records plus the D5 actions they can be added for (legacy getDetailTable + getCalData). */
+export const getMonitoringData = async (ncpNo, signal) => {
+  const [details, actions] = await Promise.all([
+    api.postJson(`${QL_PRO}/getDetailTable`, { id: ncpNo }, { signal }),
+    api.postJson(`${QL_PRO}/getCalData`, { id: ncpNo, type: CORRECTIVE_ACTION_TYPE }, { signal }),
+  ]);
+  return { records: asList(details).filter((row) => row.s_type === MONITORING_TYPE), actions: asList(actions) };
+};
+
+/**
+ * D6: saves one monitoring record, or updates it when detailId is given (legacy AddCAAction -> addActionCA_qp, type MEOC).
+ * The backend maps col6 to the status and rdsid to the id of the D5 action (s_col_7); on an update rdsid is the record's own id.
+ */
+export const saveMonitoringRecord = ({ ncpNo, detailId, action, actionId, targetDate, implementedOn, result, reviewDate, status }) =>
+  api.postJson(`${QL_PRO}/addActionCA_qp`, {
+    col1: action,
+    s_reviw_detail: '',
+    col2: targetDate,
+    col3: implementedOn,
+    col4: result,
+    col5: reviewDate,
+    col6: status,
+    s_ncp_no: ncpNo,
+    s_type: MONITORING_TYPE,
+    idd: detailId ?? '',
+    rdsid: detailId ?? actionId,
+    SELCT_1: '',
+    dept_col: '',
+  });
