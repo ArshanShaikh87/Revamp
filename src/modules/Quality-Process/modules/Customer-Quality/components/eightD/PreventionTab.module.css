@@ -1,0 +1,64 @@
+.tagline { margin: 0 0 1rem; font-size: 0.85rem; color: var(--text-secondary); }
+.note { margin: 0 0 1rem; font-size: 0.85rem; color: var(--text-secondary); }
+.error { margin: 0 0 1rem; font-size: 0.85rem; color: var(--danger); }
+
+/* form: same as D6. The first field takes the whole row, the others sit side by side. */
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; align-items: end; margin-bottom: 1rem; padding: 0.75rem; border-radius: 8px; background: var(--bg-tertiary); }
+.span2 { grid-column: 1 / -1; }
+.formActions { display: flex; align-items: flex-end; gap: 0.5rem; }
+.editing { outline: 2px solid var(--primary); }
+
+/* tables */
+.tableWrap { overflow-x: auto; border: 1px solid var(--border-glass); border-radius: 8px; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.table th { padding: 0.6rem 0.75rem; text-align: left; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; color: var(--primary); background: var(--bg-tertiary); }
+.table td { padding: 0.6rem 0.75rem; border-top: 1px solid var(--border-glass); vertical-align: top; color: var(--text-primary); overflow-wrap: anywhere; }
+.whatCell { min-width: 220px; font-weight: 600; white-space: pre-wrap; }
+.remarksCell { min-width: 160px; color: var(--text-secondary); white-space: pre-wrap; }
+.nowrap { white-space: nowrap; }
+.itemActions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.empty { margin: 0; padding: 0.75rem; text-align: center; font-size: 0.82rem; color: var(--text-muted); }
+
+/* attachments */
+.attachments { margin-top: 1.75rem; }
+.sectionHeader { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; padding-bottom: 0.5rem; margin-bottom: 0.9rem; border-bottom: 2px solid var(--border-glass); }
+.sectionTitle { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--primary); }
+.sectionActions { margin-left: auto; }
+.sectionHint { flex-basis: 100%; margin: 0; font-size: 0.78rem; color: var(--text-secondary); }
+.count { min-width: 1.4rem; padding: 0 0.4rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; line-height: 1.4rem; text-align: center; color: var(--bg-secondary); background: var(--primary); }
+
+.uploadForm { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(220px, 2fr) auto; gap: 0.75rem; align-items: end; margin-bottom: 1rem; padding: 0.75rem; border-radius: 8px; background: var(--bg-tertiary); }
+.fileField { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.fileLabel { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+.filePicker { position: relative; display: flex; align-items: center; gap: 0.6rem; min-width: 0; min-height: 2.5rem; padding: 0.3rem 0.4rem; border: 1px dashed var(--border-glass); border-radius: 8px; background: var(--bg-secondary); cursor: pointer; transition: border-color 150ms ease-out; }
+.filePicker:hover { border-color: var(--primary); }
+.filePicker:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.fileButton { flex-shrink: 0; padding: 0.35rem 0.8rem; border: 1px solid var(--border-glass); border-radius: 6px; font-size: 0.8rem; font-weight: 600; color: var(--primary); background: var(--primary-light); }
+.fileNames { min-width: 0; overflow: hidden; font-size: 0.8rem; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.fileNamesSelected { color: var(--text-primary); }
+.fileInput { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; clip: rect(0 0 0 0); pointer-events: none; }
+.fileCell { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.thumb { display: block; width: 70px; height: 56px; object-fit: cover; border: 1px solid var(--border-glass); border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .filePicker { transition: none; }
+}
+
+/* mobile */
+@media (max-width: 720px) {
+  .panelWide > :last-child { padding: 0.75rem; }
+  .form { grid-template-columns: 1fr; padding: 0.6rem; }
+  .uploadForm { grid-template-columns: 1fr; padding: 0.6rem; }
+  .formActions > * { flex: 1; }
+
+  /* every table row becomes a "Label: value" list instead of scrolling sideways */
+  .tableWrap { border: 0; overflow: visible; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table thead { display: none; }
+  .table tr { margin-bottom: 0.75rem; border: 1px solid var(--border-glass); border-radius: 8px; overflow: hidden; }
+  .table td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.5rem; border-top: 0; padding: 0.4rem 0.75rem; }
+  .table td:first-child { padding-top: 0.6rem; }
+  .table td::before { content: attr(data-label); font-weight: 700; font-size: 0.74rem; color: var(--primary); }
+  .whatCell, .remarksCell, .fileCell { min-width: 0; }
+  .fileCell { align-items: flex-start; }
+}

@@ -1,5 +1,5 @@
 import { buildProblemDefinitionPayload } from '../../modules/Customer-Quality/utils/problemDefinition';
-import api from '../apiClient';
+import api, { buildUrl } from '../apiClient';
 
 const QL_PRO = '/qlPro';
 
@@ -100,7 +100,7 @@ export const sendAssignedMail = ({ ncpNo, assignedUsers, sentBy, complaintStatus
     assigned_users: assignedUsers,
     sentBy,
     sts: complaintStatus,
-    tab: '3',
+    tab,
     prod_name: productName,
     comp_desc: complaintDescription,
     cust_nm: customerName,
@@ -271,3 +271,49 @@ export const saveMonitoringRecord = ({ ncpNo, detailId, action, actionId, target
     SELCT_1: '',
     dept_col: '',
   });
+
+  /** Type stored for D7 prevention actions in the detail table. */
+export const PREVENTION_TYPE = 'PRE';
+
+/** D7: saved prevention actions of a notification (legacy getDetailTable, only the PRE rows). */
+export const getPreventionActions = async (ncpNo, signal) => {
+  const rows = await api.postJson(`${QL_PRO}/getDetailTable`, { id: ncpNo }, { signal });
+  return asList(rows).filter((row) => row.s_type === PREVENTION_TYPE);
+};
+
+/**
+ * D7: saves one prevention action; the backend updates it when detailId is given and inserts it otherwise
+ * (legacy AddCAAction -> addActionCA_qp, type PRE). col2..col5 are What, Who, When and Remarks.
+ */
+export const savePreventionAction = ({ ncpNo, detailId, what, who, when, remarks, department }) =>
+  api.postJson(`${QL_PRO}/addActionCA_qp`, {
+    col1: '',
+    s_reviw_detail: '',
+    col2: what,
+    col3: who,
+    col4: when,
+    col5: remarks,
+    col6: '',
+    s_ncp_no: ncpNo,
+    s_type: PREVENTION_TYPE,
+    idd: detailId ?? '',
+    SELCT_1: '',
+    dept_col: department,
+  });
+
+/** D7 attachments (images / documents) of a notification, stored in tbl_qlt_upload as 'D7_tab'. */
+export const getPreventionFiles = async (ncpNo, signal) => asList(await api.postForm(`${QL_PRO}/get_D7_filedata`, { id: ncpNo }, { signal }));
+
+/** Uploads ONE file (the backend duplicates earlier files when several come in one request). Text fields go before the file. */
+export const uploadPreventionFile = ({ ncpNo, file, description }) => {
+  const body = new FormData();
+  body.append('ncp_no', ncpNo);
+  body.append('d7_description', description ?? '');
+  body.append('d7_file', file);
+  return api.upload('/quality_D7_File_upload', body);
+};
+
+export const removePreventionFile = (fileId) => api.postForm(`${QL_PRO}/delete_D7_file`, { id: fileId });
+
+/** Address of an uploaded file (the legacy page used s_file_path + "/" + s_new_name). */
+export const preventionFileUrl = (row) => buildUrl(`${row.s_file_path}/${row.s_new_name}`);
