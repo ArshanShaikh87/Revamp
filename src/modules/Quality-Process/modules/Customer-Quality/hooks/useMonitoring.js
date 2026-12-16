@@ -3,6 +3,7 @@ import { getEightDRecord, getMonitoringData, removeCorrectiveAction, saveMonitor
 import { isSameUser } from '../utils/containment';
 import { findPendingAction, PENDING_STATUS } from '../utils/monitoring';
 import useAsyncList from './useAsyncList';
+import useAutoRefresh from './useAutoRefresh';
 
 const LOAD_ERROR = 'Could not load the monitoring records.';
 const PENDING_NOTICE =
@@ -14,7 +15,7 @@ const loadAll = async (ncpNo, signal) => {
 };
 
 /** D6 monitoring effectiveness of a notification: the D5 actions to monitor, the saved records, save and remove. */
-export default function useMonitoring({ ncpNo, userId, toast }) {
+export default function useMonitoring({ ncpNo, userId, toast,isActive = true }) {
   const { rows, error, run } = useAsyncList(loadAll, LOAD_ERROR);
   const [busyKey, setBusyKey] = useState(null);
   const data = rows[0] ?? null;
@@ -22,7 +23,7 @@ export default function useMonitoring({ ncpNo, userId, toast }) {
   useEffect(() => {
     run(ncpNo);
   }, [run, ncpNo]);
-
+ useAutoRefresh(() => run(ncpNo, { silent: true }), { enabled: isActive && busyKey === null });
   const records = useMemo(() => [...(data?.records ?? [])].sort((a, b) => Number(a.n_qly_details_no) - Number(b.n_qly_details_no)), [data]);
   const actions = data?.actions ?? [];
   const createdBy = data?.record?.s_created_by;

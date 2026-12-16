@@ -14,25 +14,27 @@ export default function useAsyncList(loader, errorMessage) {
   useEffect(() => () => active.current?.abort(), []);
 
   const run = useCallback(
-    async (args) => {
-      active.current?.abort();
-      const controller = new AbortController();
-      active.current = controller;
+  async (args, { silent = false } = {}) => {
+    active.current?.abort();
+    const controller = new AbortController();
+    active.current = controller;
+    if (!silent) {
       setIsLoading(true);
       setError('');
-      try {
-        setRows(await loader(args, controller.signal));
-        setHasLoaded(true);
-      } catch (e) {
-        if (e.name === 'AbortError') return;
-        setRows([]);
-        setError(errorMessage);
-      } finally {
-        if (active.current === controller) setIsLoading(false);
-      }
-    },
-    [loader, errorMessage]
-  );
+    }
+    try {
+      setRows(await loader(args, controller.signal));
+      setHasLoaded(true);
+    } catch (e) {
+      if (e.name === 'AbortError' || silent) return; // a failed background refresh keeps what is on screen
+      setRows([]);
+      setError(errorMessage);
+    } finally {
+      if (!silent && active.current === controller) setIsLoading(false);
+    }
+  },
+  [loader, errorMessage]
+);
 
   return { rows, isLoading, error, hasLoaded, run };
 }

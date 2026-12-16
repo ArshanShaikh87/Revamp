@@ -42,8 +42,8 @@ export default function EightDPage() {
   const tabs = useMemo(() => {
     const contentByKey = {
       d1: <TeamTab ncpNo={ncpNo} userId={userId} />,
-      d5: <CorrectiveActionsTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} />,
-      d6: <MonitoringTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} />,
+      d5: <CorrectiveActionsTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} isActive={activeKey === 'd5'} />,
+      d6: <MonitoringTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} isActive={activeKey === 'd6'} />,
       d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={nextBlockSetters.d3} />,
       d4: <FishboneTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onNextBlockChange={nextBlockSetters.d4} />,
       sfa: <SystematicFailureTab ncpNo={ncpNo} canEdit={canEdit} onNextBlockChange={nextBlockSetters.sfa} />,

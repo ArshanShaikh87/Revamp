@@ -3,6 +3,8 @@ import { getCorrectiveActionData, getEightDRecord, removeCorrectiveAction, saveC
 import { buildCauseTabs, groupActions } from '../utils/correctiveActions';
 import { isSameUser } from '../utils/containment';
 import useAsyncList from './useAsyncList';
+import useAutoRefresh from './useAutoRefresh';
+
 
 const LOAD_ERROR = 'Could not load the corrective actions.';
 const MAIL_TAB = '5'; // the legacy tab id of D5, where the mailed user lands
@@ -14,7 +16,7 @@ const loadAll = async (ncpNo, signal) => {
 };
 
 /** D5 corrective actions of a notification: tabs per root cause, saved actions, save and remove. */
-export default function useCorrectiveActions({ ncpNo, userId, mailContext, toast }) {
+export default function useCorrectiveActions({ ncpNo, userId, mailContext, toast, isActive = true }) {
   const { rows, isLoading, error, run } = useAsyncList(loadAll, LOAD_ERROR);
   const [busyKey, setBusyKey] = useState(null);
   const data = rows[0] ?? null;
@@ -22,6 +24,9 @@ export default function useCorrectiveActions({ ncpNo, userId, mailContext, toast
   useEffect(() => {
     run(ncpNo);
   }, [run, ncpNo]);
+
+    // Pick up changes made by other users / systems (an assigned user's remark, for example) without a manual refresh.
+  useAutoRefresh(() => run(ncpNo, { silent: true }), { enabled: isActive && busyKey === null });
 
   const tabs = useMemo(() => (data ? buildCauseTabs(data.rootCauseRows, data.sfaWhyRows) : []), [data]);
   const groups = useMemo(() => groupActions(data?.actions ?? []), [data]);

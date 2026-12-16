@@ -11,9 +11,9 @@ const PANEL_TITLE = 'MONITORING EFFECTIVENESS OF CORRECTIVE ACTIONS';
  * D6 Monitoring Effectiveness of Corrective Actions (legacy #6): one record per check of a D5 action, with the date it was
  * implemented, the result, the review date and the status. Only the main user (creator of the notification) adds, edits and deletes.
  */
-export default function MonitoringTab({ ncpNo, userId, canEdit }) {
+export default function MonitoringTab({ ncpNo, userId, canEdit, isActive }) {
   const toast = useToast();
-  const { actions, records, isMainUser, error, ready, busyKey, save, remove } = useMonitoring({ ncpNo, userId, toast });
+  const { actions, records, isMainUser, error, ready, busyKey, save, remove } = useMonitoring({ ncpNo, userId, toast, isActive  });
   const [form, setForm] = useState(EMPTY_MONITORING_FORM);
   const [errors, setErrors] = useState({});
   const [editing, setEditing] = useState(null);
