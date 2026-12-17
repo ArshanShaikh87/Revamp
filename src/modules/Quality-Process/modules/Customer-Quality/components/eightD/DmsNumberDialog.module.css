@@ -1,0 +1,3 @@
+.intro { margin: 0 0 1rem; font-size: 0.9rem; color: var(--text-secondary); }
+.codeBox { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 1rem; border: 1px dashed var(--primary); border-radius: 10px; background: var(--bg-tertiary); }
+.code { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.03em; color: var(--primary); overflow-wrap: anywhere; user-select: all; }

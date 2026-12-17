@@ -8,7 +8,7 @@ import NotificationSummary from '../components/approval/NotificationSummary';
 import ComingSoonTab from '../components/ComingSoonTab';
 import ProblemDefinitionTab from '../components/eightD/ProblemDefinitionTab';
 import TeamTab from '../components/eightD/TeamTab';
-import { COMPLAINT_STATUS, CUSTOMER_QUALITY_BASE_PATH } from '../constants/customerQualityConstants';
+import { COMPLAINT_STATUS, CUSTOMER_QUALITY_BASE_PATH, CUSTOMER_QUALITY_PATHS } from '../constants/customerQualityConstants';
 import { EIGHT_D_TABS } from '../constants/eightDConstants';
 import pageStyles from '../components/CustomerQualityTabs.module.css';
 import styles from '../components/eightD/eightD.module.css';
@@ -23,6 +23,8 @@ import ProblemAwarenessTab from '../components/eightD/ProblemAwarenessTab';
 import ReviewTab from '../components/eightD/ReviewTab';
 import { sendClosureMail } from '../../../services/customer/eightDApi';
 import ProblemClosureTab from '../components/eightD/ProblemClosureTab';
+import DmsNumberDialog from '../components/eightD/DmsNumberDialog';
+
 
 /** 8D form of a notification (legacy /quality_process = sprReport.html). Step 1: page shell + D1 Create Team. */
 export default function EightDPage() {
@@ -45,6 +47,15 @@ const setActiveKey = useCallback(
     () => Object.fromEntries(['d3','d4', 'sfa', 'rca'].map((key) => [key, (message) => setNextBlocks((current) => (current[key] === message ? current : { ...current, [key]: message }))])),
     []
   );
+  const [dmsNumber, setDmsNumber] = useState(null); // DMS code shown right after the report was completed
+const handleCompleted = useCallback(
+  async ({ dmsNumber: issued } = {}) => {
+    reload({ silent: true });
+    if (issued) setDmsNumber(issued);
+  },
+  [reload]
+);
+const openReport = () => navigate(`${CUSTOMER_QUALITY_PATHS.report}?status=${COMPLAINT_STATUS.COMPLETED}_${encodeURIComponent(ncpNo)}`);
   const index = EIGHT_D_TABS.findIndex((tab) => tab.key === activeKey);
   const percent = Math.round(((index + 1) / EIGHT_D_TABS.length) * 100);
 
@@ -58,7 +69,7 @@ const setActiveKey = useCallback(
       d7: <PreventionTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} isActive={activeKey === 'd7'} />,
       awareness: <ProblemAwarenessTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onSaved={() => setActiveKey('review')} />,
       review: <ReviewTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} isActive={activeKey === 'review'} />,
-      closure: <ProblemClosureTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} complaintStatus={params.status} isActive={activeKey === 'closure'} onCompleted={() => reload({ silent: true })} />,
+      closure: <ProblemClosureTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} complaintStatus={params.status} isActive={activeKey === 'closure'} onCompleted={handleCompleted}  />,
       d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={nextBlockSetters.d3} />,
       d4: <FishboneTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onNextBlockChange={nextBlockSetters.d4} />,
       sfa: <SystematicFailureTab ncpNo={ncpNo} canEdit={canEdit} onNextBlockChange={nextBlockSetters.sfa} />,
@@ -66,7 +77,7 @@ const setActiveKey = useCallback(
       d2: <ProblemDefinitionTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onSaved={() => setActiveKey('d3')} />,
     };
     return EIGHT_D_TABS.map((tab) => ({ ...tab, content: contentByKey[tab.key] ?? <ComingSoonTab title={tab.label} /> }));
-    }, [ncpNo, userId, canEdit, detail, params.status, nextBlockSetters]);
+    }, [ncpNo, userId, canEdit, detail, params.status, nextBlockSetters, handleCompleted]);
   const goNext = () => {
   const block = nextBlocks[activeKey];
   if (block) {
@@ -130,6 +141,7 @@ const setActiveKey = useCallback(
           </div>
         </div>
       )}
+      <DmsNumberDialog isOpen={dmsNumber !== null} dmsNumber={dmsNumber ?? ''} onOpenReport={openReport} />
     </div>
   );
 }

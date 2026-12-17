@@ -96,3 +96,12 @@ export const buildCompletionPayload = ({ record, userId, days, closureDate }) =>
       ...(closureDate ? { s_closure_date: closureDate } : {}),
     },
   });
+
+  /**
+ * The unique DMS code of a completed report (legacy: results[0][0].s_dms_cmplt_no, "DMS_<ncp>" when the backend has none yet).
+ * The user needs it to process the notification in SAP.
+ */
+export const getDmsNumber = (response, ncpNo) => {
+  const record = Array.isArray(response) && Array.isArray(response[0]) ? response[0][0] : null;
+  return record ? record.s_dms_cmplt_no || `DMS_${record.s_ncp_no ?? ncpNo}` : 'ID_PENDING';
+};

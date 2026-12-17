@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { completeReport, getD6Completion, getEightDRecord } from '../../../services/customer/eightDApi';
-import { completionBlock } from '../utils/closure';
+import { completionBlock, getDmsNumber } from '../utils/closure';
 
 /** The Complete button of the closure page: check the report, then complete it. */
 export default function useCompleteReport({ ncpNo, userId, days, closureDate, toast, onCompleted }) {
@@ -29,13 +29,15 @@ export default function useCompleteReport({ ncpNo, userId, days, closureDate, to
   const complete = async () => {
     setBusy('complete');
     let worked = false;
+    let dmsNumber = null;
     try {
       const { record, d6 } = await load(); // the whole record is rewritten, so use the newest one
       const problem = record ? completionBlock({ record, d6 }) : 'This notification could not be found.';
       if (problem) {
         toast.error(problem);
       } else {
-        await completeReport({ record, userId, days, closureDate });
+        const response = await completeReport({ record, userId, days, closureDate });
+        dmsNumber = getDmsNumber(response, ncpNo);
         toast.success('Report completed successfully.');
         worked = true;
       }
@@ -45,7 +47,7 @@ export default function useCompleteReport({ ncpNo, userId, days, closureDate, to
     } finally {
       setBusy(null);
     }
-    await onCompleted?.();
+    await onCompleted?.({ dmsNumber }); // dmsNumber is null when the report was not completed
     return worked;
   };
 

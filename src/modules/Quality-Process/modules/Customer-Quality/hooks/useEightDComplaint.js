@@ -14,7 +14,7 @@ const loadAsList = async (ncpNo, signal) => {
 export default function useEightDComplaint(ncpNo) {
   const { rows, isLoading, error, hasLoaded, run } = useAsyncList(loadAsList, LOAD_ERROR);
 
-  const reload = useCallback(() => run(ncpNo), [run, ncpNo]);
+  const reload = useCallback((options) => run(ncpNo, options), [run, ncpNo]);
 
   useEffect(() => {
     if (ncpNo) reload();
@@ -24,4 +24,3 @@ export default function useEightDComplaint(ncpNo) {
   const status = isLoading || (!hasLoaded && !error) ? 'loading' : error ? 'error' : detail ? 'ready' : 'missing';
   return { detail, status, reload };
 }
-const reload = useCallback((options) => run(ncpNo, options), [run, ncpNo]);
