@@ -22,6 +22,7 @@ import PreventionTab from '../components/eightD/PreventionTab';
 import ProblemAwarenessTab from '../components/eightD/ProblemAwarenessTab';
 import ReviewTab from '../components/eightD/ReviewTab';
 import { sendClosureMail } from '../../../services/customer/eightDApi';
+import ProblemClosureTab from '../components/eightD/ProblemClosureTab';
 
 /** 8D form of a notification (legacy /quality_process = sprReport.html). Step 1: page shell + D1 Create Team. */
 export default function EightDPage() {
@@ -57,6 +58,7 @@ const setActiveKey = useCallback(
       d7: <PreventionTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} isActive={activeKey === 'd7'} />,
       awareness: <ProblemAwarenessTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onSaved={() => setActiveKey('review')} />,
       review: <ReviewTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} isActive={activeKey === 'review'} />,
+      closure: <ProblemClosureTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} complaintStatus={params.status} isActive={activeKey === 'closure'} onCompleted={() => reload({ silent: true })} />,
       d3: <ContainmentTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} detail={detail} complaintStatus={params.status} onNextBlockChange={nextBlockSetters.d3} />,
       d4: <FishboneTab ncpNo={ncpNo} userId={userId} canEdit={canEdit} onNextBlockChange={nextBlockSetters.d4} />,
       sfa: <SystematicFailureTab ncpNo={ncpNo} canEdit={canEdit} onNextBlockChange={nextBlockSetters.sfa} />,

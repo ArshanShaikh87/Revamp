@@ -24,3 +24,4 @@ export default function useEightDComplaint(ncpNo) {
   const status = isLoading || (!hasLoaded && !error) ? 'loading' : error ? 'error' : detail ? 'ready' : 'missing';
   return { detail, status, reload };
 }
+const reload = useCallback((options) => run(ncpNo, options), [run, ncpNo]);

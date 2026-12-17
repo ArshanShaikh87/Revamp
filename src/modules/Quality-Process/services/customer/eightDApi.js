@@ -1,6 +1,7 @@
 import { buildProblemDefinitionPayload } from '../../modules/Customer-Quality/utils/problemDefinition';
 import { buildAwarenessPayload } from '../../modules/Customer-Quality/utils/problemAwareness';
 import api, { buildUrl } from '../apiClient';
+import { buildCompletionPayload } from '../../modules/Customer-Quality/utils/closure';
 
 const QL_PRO = '/qlPro';
 
@@ -353,3 +354,83 @@ export const saveReviewRecord = ({ ncpNo, detailId, plan, details, responsible, 
 
 /** Tells the D1 team that the report is ready for closure (legacy triggerClosureMail). The backend sends it only once. */
 export const sendClosureMail = (ncpNo) => api.postForm(`${QL_PRO}/send_closure_mail`, { ncp_ref: ncpNo });
+
+/** Type stored for the progress summary rows of the closure page (legacy PCSO). */
+export const PROGRESS_TYPE = 'PCSO';
+
+/**
+ * Closure: the notification and the dates of its steps. getByIDQlNoti returns two result sets: the notification
+ * and one row with the step dates (ca_col_2, rc_col_14, cal_col_4, rds_col_4 / pre_col_4, d6_col_3_impli_date).
+ */
+export const getClosureData = async (ncpNo, signal) => {
+  const response = asList(await api.postJson(`${QL_PRO}/getByIDQlNoti`, { id: ncpNo }, { signal }));
+  return { record: asList(response[0])[0] ?? null, stages: asList(response[1])[0] ?? {} };
+};
+
+/** Saved progress summary rows of a notification (legacy getDetailTable, only the PCSO rows). */
+export const getProgressRecords = async (ncpNo, signal) => {
+  const rows = await api.postJson(`${QL_PRO}/getDetailTable`, { id: ncpNo }, { signal });
+  return asList(rows).filter((row) => row.s_type === PROGRESS_TYPE);
+};
+
+/**
+ * Saves the completion date of one stage (legacy AddCAAction -> addActionCA_qp, type PCSO). The backend finds the row by
+ * the stage label (s_col_1) and updates it, or inserts it when there is none, so no row id is sent.
+ */
+export const saveProgressStage = ({ ncpNo, label, date }) =>
+  api.postJson(`${QL_PRO}/addActionCA_qp`, {
+    col1: label,
+    s_reviw_detail: '',
+    col2: '',
+    col3: date,
+    col4: '',
+    col5: '',
+    col6: '',
+    s_ncp_no: ncpNo,
+    s_type: PROGRESS_TYPE,
+    SELCT_1: '',
+    dept_col: '',
+  });
+
+  /** Quality Head and Unit Head lists added by users (legacy getQHUsers; rows have name, email, plant, role 'QH' | 'UH'). */
+export const getApprovers = async (signal) => asList(await api.get(`${QL_PRO}/getQHUsers`, {}, { signal }));
+
+/**
+ * Approval state of a notification, both heads in one object (legacy getQHApprovalStatus + getUHApprovalStatus):
+ * s_quality_head, s_quality_head_plant, n_quality_appr_status, s_qh_remarks, s_unit_head, s_unit_head_plant,
+ * n_unit_appr_status, s_uh_remarks, s_created_by. Status codes: 0 not sent, 1 pending, 2 approved, 3 rejected.
+ */
+export const getApprovalStatus = async (ncpNo, signal) => {
+  const [qualityHead, unitHead] = await Promise.all([
+    api.postJson(`${QL_PRO}/getQHApprovalStatus`, { ncp_ref: ncpNo }, { signal }),
+    api.postJson(`${QL_PRO}/getUHApprovalStatus`, { ncp_ref: ncpNo }, { signal }),
+  ]);
+  return { ...asList(unitHead)[0], ...asList(qualityHead)[0] };
+};
+
+/** Sends the report to a Quality Head ('QH') or Unit Head ('UH') for approval; the backend mails them (legacy sendQHApproval / sendUHApproval). */
+export const sendForApproval = ({ role, ncpNo, approverId, plant, sentBy, status }) =>
+  role === 'QH'
+    ? api.postJson(`${QL_PRO}/sendQHApproval`, { ncp_ref: ncpNo, qh_id: approverId, qh_plant: plant, tab: '8', sts: status, sent_by: sentBy })
+    : api.postJson(`${QL_PRO}/sendUHApproval`, { ncp_ref: ncpNo, uh_id: approverId, uh_plant: plant, tab: '8', sts: status, sent_by: sentBy });
+
+/** The head's decision, 'Approved' or 'Rejected', with optional remarks (legacy updateQHStatus / updateUHStatus). */
+export const decideApproval = ({ role, ncpNo, decision, remarks, userId }) =>
+  role === 'QH'
+    ? api.postJson(`${QL_PRO}/updateQHStatus`, { ncp_ref: ncpNo, status: decision, remarks, qh_id: userId, current_uid: userId })
+    : api.postJson(`${QL_PRO}/updateUHStatus`, { ncp_ref: ncpNo, status: decision, remarks, uh_id: userId, current_uid: userId });
+
+/** Adds a Quality Head or Unit Head to the list (legacy addQHUser). */
+export const addApprover = ({ name, email, plant, role }) => api.postJson(`${QL_PRO}/addQHUser`, { name, email, plant, role });
+/** How many D5 actions the notification has and how many different ones D6 monitors (legacy check_d6_completion). */
+export const getD6Completion = async (ncpNo, signal) => {
+  const rows = await api.postJson(`${QL_PRO}/check_d6_completion`, { ncp_ref: ncpNo }, { signal });
+  const row = asList(rows)[0] ?? {};
+  return { expected: Number(row.expectedCount) || 0, added: Number(row.addedDistinctCount ?? row.completedDistinctCount) || 0 };
+};
+
+/**
+ * Completes the report (legacy getNotiFicationDet(0) -> insertQlNoti with status 0). The backend answers only after it has
+ * built the PDF and sent the mails, so this call can take several seconds.
+ */
+export const completeReport = (data) => api.postJson(`${QL_PRO}/insertQlNoti`, buildCompletionPayload(data));
