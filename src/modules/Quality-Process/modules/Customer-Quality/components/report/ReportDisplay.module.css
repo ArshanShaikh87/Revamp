@@ -1,0 +1,35 @@
+.note { margin: 0 0 1rem; font-size: 0.85rem; color: var(--text-secondary); }
+.error { margin: 0 0 1rem; font-size: 0.85rem; color: var(--danger); }
+.actions { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+
+.sheet { padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-glass); border-radius: 10px; }
+.title { margin: 0 0 1.25rem; padding: 0.75rem; text-align: center; font-size: 1.1rem; color: #b5152b; background: #f9cca2; border-radius: 6px; }
+
+.section { margin-bottom: 1.5rem; break-inside: avoid-page; }
+.sectionTitle { margin: 0 0 0.6rem; padding: 0.5rem 0.75rem; font-size: 0.9rem; font-weight: 700; color: var(--bg-secondary); background: var(--primary); border-radius: 6px; }
+
+.scroll { overflow-x: auto; margin-top: 0.75rem; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.table th, .table td { padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; border: 1px solid var(--border-glass); color: var(--text-primary); overflow-wrap: anywhere; }
+.table thead th { background: #fff1e4; }
+.label { width: 34%; font-weight: 600; background: #fcfcfc; }
+.empty { text-align: center !important; color: var(--text-muted) !important; }
+
+.choiceGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 0.75rem; }
+.choices ul { margin: 0; padding: 0; list-style: none; }
+.choices li { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0; font-size: 0.85rem; }
+.choicesTitle { margin: 0 0 0.35rem; font-size: 0.85rem; color: var(--primary); }
+.mark { display: inline-flex; justify-content: center; align-items: center; width: 1.25rem; height: 1.25rem; font-weight: 700; border: 1px solid var(--text-secondary); }
+
+.description { margin: 0 0 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
+.images { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem; }
+.images img { display: block; max-width: 100%; max-height: 320px; }
+
+@media print {
+  :global(body) * { visibility: hidden; }
+  .printArea, .printArea * { visibility: visible; }
+  .printArea { position: absolute; top: 0; left: 0; width: 100%; }
+  .noPrint { display: none !important; }
+  .sheet { border: none; padding: 0; }
+  .title, .sectionTitle, .table thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
